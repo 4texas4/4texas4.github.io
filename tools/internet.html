@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Internet · Rat Games</title>
+<link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+<style>
+  *,*::before,*::after{ margin:0; padding:0; box-sizing:border-box; }
+  :root{
+    --accent:#c0622f; --accent2:#e0844a; --cheese:#f2c14e;
+    --bg:#0c0703; --panel:#1a0f07; --text:#f6e8d6; --muted:rgba(240,224,200,0.55);
+    --brd:rgba(255,235,200,0.12); --brd2:rgba(192,98,47,0.5);
+  }
+  html,body{ height:100%; }
+  body{ font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif; color:var(--text); background:var(--bg); height:100vh; display:flex; flex-direction:column; overflow:hidden; }
+  button{ font-family:inherit; color:inherit; cursor:pointer; border:none; background:none; }
+
+  .bar{ display:flex; align-items:center; gap:8px; padding:9px 12px; background:var(--panel); border-bottom:1px solid var(--brd); }
+  .nav{ width:38px; height:38px; flex-shrink:0; border-radius:10px; display:grid; place-items:center; font-size:20px; color:var(--muted); transition:color .14s, background .14s; }
+  .nav:hover{ color:var(--text); background:rgba(255,235,200,0.07); } .nav:disabled{ opacity:.35; cursor:default; }
+  form{ flex:1; display:flex; }
+  .url{ flex:1; height:40px; border-radius:999px; background:rgba(255,235,200,0.06); border:1px solid var(--brd); color:var(--text); outline:none; padding:0 18px; font-size:.95rem; transition:border-color .14s, background .14s; }
+  .url:focus{ border-color:var(--brd2); background:rgba(255,235,200,0.1); } .url::placeholder{ color:rgba(240,224,200,0.4); }
+  .go{ width:40px; height:40px; flex-shrink:0; margin-left:8px; border-radius:50%; background:var(--accent2); color:#1a0f06; display:grid; place-items:center; font-size:20px; } .go:hover{ background:var(--cheese); }
+
+  .stage{ flex:1; position:relative; background:#fff; }
+  iframe{ position:absolute; inset:0; width:100%; height:100%; border:0; background:#fff; }
+  .home{ position:absolute; inset:0; display:grid; place-items:center; text-align:center; padding:30px; color:var(--muted); background:
+      radial-gradient(80% 60% at 50% 0%, rgba(192,98,47,0.16), transparent 60%), var(--bg); }
+  .home .logo{ width:72px; height:72px; border-radius:22px; display:grid; place-items:center; font-size:40px; margin:0 auto 18px; background:radial-gradient(circle at 35% 30%, #d9824c, #8a4320); box-shadow:0 12px 34px rgba(192,98,47,0.4); }
+  .home h1{ font-size:1.7rem; font-weight:900; color:var(--text); } .home h1 span{ color:var(--accent2); }
+  .home p{ margin-top:10px; font-size:.92rem; line-height:1.6; max-width:420px; }
+  .quick{ display:flex; gap:10px; flex-wrap:wrap; justify-content:center; margin-top:22px; }
+  .quick button{ background:rgba(255,235,200,0.06); border:1px solid var(--brd); border-radius:10px; padding:9px 15px; font-weight:700; font-size:.85rem; color:var(--text); transition:border-color .14s, background .14s; }
+  .quick button:hover{ border-color:var(--brd2); background:rgba(255,235,200,0.1); }
+  .stage.on .home{ display:none; }
+</style>
+</head>
+<body>
+  <div class="bar">
+    <button class="nav" id="back" title="Back"><i class="ri-arrow-left-line"></i></button>
+    <button class="nav" id="fwd" title="Forward"><i class="ri-arrow-right-line"></i></button>
+    <button class="nav" id="reload" title="Reload"><i class="ri-refresh-line"></i></button>
+    <button class="nav" id="home" title="Home"><i class="ri-home-5-line"></i></button>
+    <form id="form">
+      <input class="url" id="url" type="text" placeholder="Search or enter a web address" autocomplete="off" spellcheck="false">
+    </form>
+    <button class="go" id="goBtn" title="Go"><i class="ri-arrow-right-line"></i></button>
+  </div>
+
+  <div class="stage" id="stage">
+    <iframe id="view" referrerpolicy="no-referrer"></iframe>
+    <div class="home" id="homeScreen">
+      <div class="logo">🐀</div>
+      <h1>Rat <span>Internet</span></h1>
+      <p>Type any website or a search above and it opens through your proxy. Everything loads right here.</p>
+      <div class="quick">
+        <button data-u="https://www.google.com">Google</button>
+        <button data-u="https://www.youtube.com">YouTube</button>
+        <button data-u="https://www.wikipedia.org">Wikipedia</button>
+        <button data-u="https://www.reddit.com">Reddit</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+  const PROXY = 'https://proxy.texas-projects.xyz?';
+  const $ = id => document.getElementById(id);
+  const view=$('view'), url=$('url'), stage=$('stage');
+  let stack=[], pos=-1;
+
+  function normalize(q){
+    q=(q||'').trim(); if(!q) return '';
+    // looks like a URL? (has a dot and no spaces, or a scheme)
+    if(/^[a-z]+:\/\//i.test(q)) return q;
+    if(/^[^\s]+\.[^\s]{2,}($|\/|\?)/.test(q)) return 'https://'+q;
+    return 'https://www.google.com/search?q='+encodeURIComponent(q);
+  }
+  function load(target, push){
+    if(!target) return;
+    stage.classList.add('on');
+    view.src = PROXY + target;
+    url.value = target;
+    if(push!==false){ stack=stack.slice(0,pos+1); stack.push(target); pos=stack.length-1; }
+    updateNav();
+  }
+  function updateNav(){ $('back').disabled=pos<=0; $('fwd').disabled=pos>=stack.length-1; }
+
+  $('form').addEventListener('submit',e=>{ e.preventDefault(); const t=normalize(url.value); if(t) load(t,true); });
+  $('goBtn').onclick=()=>{ const t=normalize(url.value); if(t) load(t,true); };
+  $('reload').onclick=()=>{ if(pos>=0) view.src=PROXY+stack[pos]; };
+  $('back').onclick=()=>{ if(pos>0){ pos--; load(stack[pos],false); } };
+  $('fwd').onclick=()=>{ if(pos<stack.length-1){ pos++; load(stack[pos],false); } };
+  $('home').onclick=()=>{ stage.classList.remove('on'); view.removeAttribute('src'); url.value=''; stack=[]; pos=-1; updateNav(); };
+  document.querySelectorAll('.quick button').forEach(b=> b.onclick=()=>load(b.dataset.u,true));
+  updateNav();
+  </script>
+</body>
+</html>

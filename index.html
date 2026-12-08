@@ -168,8 +168,8 @@
       <div class="mp-item" id="mpApps"     onclick="navigate('app/play.html?tools', this)"><i class="ri-apps-line"></i> Apps</div>
       <div class="mp-item" id="mpInternet"><i class="ri-earth-line"></i> Internet</div>
       <div class="mp-item" id="mpMusic"    onclick="navigate('app/music.html', this)"><i class="ri-music-line"></i> Music</div>
-      <div class="mp-item" id="mpWatch"    onclick="navigate('app/watch.html', this)"><i class="ri-clapperboard-line"></i> Watch</div>
-      <div class="mp-item" id="mpWatch"    onclick="navigate('app/ai', this)"><i class="ri-robot-2-line"></i> AI</div>
+      <div class="mp-item" id="mpWatch"    onclick="window.open('https://cinejoy.pk/','_blank','noopener'); closeMenu(0)"><i class="ri-clapperboard-line"></i> Watch</div>
+      <div class="mp-item" id="mpAI"       onclick="navigate('app/ai.html', this)"><i class="ri-robot-2-line"></i> AI</div>
     </div>
 
     <!-- Right: 3 icon buttons -->
@@ -239,7 +239,7 @@
     fetch('https://cdn.jsdelivr.net/gh/4texas4/4texas4.github.io@main/CsbLinkWorking.txt')
       .then(r => r.text())
       .then(() => {
-        const proxy = 'https://proxy.texas-projects.xyz/';
+        const proxy = 'app/browser.html';
         document.getElementById('mpInternet').onclick = () => navigate(proxy, document.getElementById('mpInternet'));
       })
       .catch(() => {});
