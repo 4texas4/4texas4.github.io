@@ -1,10 +1,11 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <script>if(new URLSearchParams(location.search).get('launch')!=='1')location.replace('start.html');</script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Rat Games</title>
-  <link rel="icon" href='data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M8 3l4 8 5-5 5 15H2L8 3z" fill="none" stroke="black" stroke-width="2.5"/></svg>' type="image/svg+xml">
+  <title>Rat Classroom</title>
+  <link rel="icon" href='data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="black" d="M5 13.18v4L12 21l7-3.82v-4L12 17l-7-3.82zM12 3 1 9l11 6 9-4.91V17h2V9L12 3z"/></svg>' type="image/svg+xml">
   <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
   <style>
     body, html {
@@ -168,17 +169,23 @@
       <div class="mp-item" id="mpApps"     onclick="navigate('app/play.html?tools', this)"><i class="ri-apps-line"></i> Apps</div>
       <div class="mp-item" id="mpInternet"><i class="ri-earth-line"></i> Internet</div>
       <div class="mp-item" id="mpMusic"    onclick="navigate('app/music.html', this)"><i class="ri-music-line"></i> Music</div>
-      <div class="mp-item" id="mpWatch"    onclick="window.open('https://cinejoy.pk/','_blank','noopener'); closeMenu(0)"><i class="ri-clapperboard-line"></i> Watch</div>
+      <div class="mp-item" id="mpWatch"    onclick="window.open('https://cinejoy.pk/','_blank','noopener'); closeMenu(0)"><i class="ri-clapperboard-line"></i> External Movies Site</div>
       <div class="mp-item" id="mpAI"       onclick="navigate('app/ai.html', this)"><i class="ri-robot-2-line"></i> AI</div>
     </div>
 
     <!-- Right: 3 icon buttons -->
     <div id="menu-actions">
+      <div class="ma-btn" onclick="toggleFullscreen()" title="Fullscreen">
+        <i class="ri-fullscreen-line" style="font-size:21px"></i>
+      </div>
       <div class="ma-btn" onclick="navigate('app/feedback.html', null)" title="Feedback">
         <i class="ri-feedback-line" style="font-size:21px"></i>
       </div>
       <div class="ma-btn" onclick="navigate('app/settings.html', null)" title="Settings">
         <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      </div>
+      <div class="ma-btn" onclick="closeMenu(0)" title="Close menu">
+        <i class="ri-close-line" style="font-size:22px"></i>
       </div>
     </div>
 
@@ -228,6 +235,13 @@
       if (!btn.contains(e.target) && !wrap.contains(e.target)) closeMenu(0);
     });
 
+    function toggleFullscreen() {
+      try {
+        if (!document.fullscreenElement) document.documentElement.requestFullscreen();
+        else document.exitFullscreen();
+      } catch (e) {}
+    }
+
     function navigate(url, element) {
       iframe.src = url;
       document.querySelectorAll('.mp-item').forEach(i => i.classList.remove('active'));
@@ -236,13 +250,7 @@
     }
 
     // Internet button
-    fetch('https://cdn.jsdelivr.net/gh/4texas4/4texas4.github.io@main/CsbLinkWorking.txt')
-      .then(r => r.text())
-      .then(() => {
-        const proxy = 'app/browser.html';
-        document.getElementById('mpInternet').onclick = () => navigate(proxy, document.getElementById('mpInternet'));
-      })
-      .catch(() => {});
+    document.getElementById('mpInternet').onclick = () => navigate('app/browser.html', document.getElementById('mpInternet'));
 
     // Mode sync
     window.addEventListener('message', e => {
@@ -252,15 +260,36 @@
       }
     });
 
-    // First visit hint
-    if (!localStorage.getItem('menuHintSeen')) {
-      setTimeout(() => {
-        const h = document.createElement('div');
-        h.innerHTML = `<div style="position:fixed;bottom:90px;left:16px;z-index:2000;background:rgba(192,98,47,0.95);color:#fff;padding:12px 18px;border-radius:14px;font-size:0.85rem;font-family:Inter,sans-serif;box-shadow:0 8px 32px rgba(0,0,0,0.45);max-width:210px;line-height:1.4">👆 Hover here to open the menu<div style="position:absolute;bottom:-8px;left:20px;border-left:8px solid transparent;border-right:8px solid transparent;border-top:8px solid rgba(192,98,47,0.95)"></div></div>`;
-        document.body.appendChild(h);
-        localStorage.setItem('menuHintSeen', '1');
-        setTimeout(() => h.remove(), 4000);
-      }, 1200);
+    // First-visit welcome card
+    if (true) {   // welcome card shows every time the site opens
+      const wst = document.createElement('style');
+      wst.textContent = '@keyframes wfade{from{opacity:0}to{opacity:1}}@keyframes wpop{from{opacity:0;transform:translateY(16px) scale(.97)}to{opacity:1;transform:none}}#welcome-ok:hover{background:#f2c14e}';
+      document.head.appendChild(wst);
+      const row = (ic,t) => `<div style="display:flex;gap:12px;align-items:flex-start"><i class="${ic}" style="font-size:20px;color:#e0844a;flex-shrink:0;margin-top:1px"></i><div>${t}</div></div>`;
+      const ov = document.createElement('div');
+      ov.id = 'welcome-ov';
+      ov.style.cssText = 'position:fixed;inset:0;z-index:3000;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(8,4,1,0.62);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);font-family:Inter,sans-serif;animation:wfade .3s ease';
+      ov.innerHTML = `<div style="width:min(450px,100%);max-height:88vh;overflow-y:auto;background:rgba(16,8,2,0.98);border:1px solid rgba(255,235,200,0.14);border-radius:22px;box-shadow:0 30px 80px rgba(0,0,0,0.7);padding:26px">
+        <div style="font-size:1.55rem;font-weight:900;color:#f0e0c8;letter-spacing:-.01em">Welcome to <span style="color:#e0844a">Rat Games</span> 🐀</div>
+        <div style="display:flex;align-items:center;gap:13px;margin-top:16px;padding:14px 16px;border-radius:14px;background:rgba(192,98,47,0.2);border:1px solid rgba(192,98,47,0.5)">
+          <i class="ri-menu-line" style="font-size:26px;color:#f2c14e;flex-shrink:0"></i>
+          <div style="font-size:.93rem;color:#f6e8d6;line-height:1.45">The <b>menu</b> is the <b>&#9776; button in the bottom-left corner</b> &mdash; hover or tap it to get everywhere.</div>
+        </div>
+        <div style="font-size:.76rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:rgba(240,224,200,0.5);margin:22px 0 12px">What's new</div>
+        <div style="display:flex;flex-direction:column;gap:12px;font-size:.92rem;color:rgba(240,224,200,0.92);line-height:1.5">
+          ${row('ri-gamepad-line','<b>Games</b> &mdash; tidied-up list (local + cloud) with Roblox, Subway Surfers &amp; Minecraft.')}
+          ${row('ri-earth-line','<b>Internet</b> &mdash; a proxy browser: type any website and it loads right here.')}
+          ${row('ri-clapperboard-line','<b>External Movies Site</b> &mdash; opens movies on cinejoy in a new tab.')}
+          ${row('ri-music-2-line','<b>Music</b> &mdash; search any song, build playlists, like tracks, a play queue, and a full-screen player with synced lyrics.')}
+          ${row('ri-robot-2-line','<b>AI</b> &mdash; ask anything or generate images, with markdown, code &amp; math.')}
+          ${row('ri-sparkling-2-line','<b>Fresh look</b> &mdash; redesigned Home, Settings &amp; Feedback.')}
+        </div>
+        <button id="welcome-ok" style="margin-top:24px;width:100%;padding:14px;border:none;border-radius:13px;background:#e0844a;color:#1a0f06;font-weight:800;font-size:1rem;cursor:pointer;transition:background .15s">Got it &mdash; let's go</button>
+      </div>`;
+      document.body.appendChild(ov);
+      const wclose = () => { ov.remove(); try{ localStorage.setItem('welcomeSeen_v2','1'); }catch(e){} };
+      document.getElementById('welcome-ok').onclick = wclose;
+      ov.addEventListener('click', e => { if (e.target === ov) wclose(); });
     }
   </script>
 </body>

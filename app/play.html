@@ -114,18 +114,21 @@
   }
   #search {
     width: 100%;
-    padding: 16px 22px;
+    padding: 17px 22px;
     border-radius: 14px;
-    border: 1px solid rgba(255,235,200,0.10);
-    font-size: 1rem;
+    border: 1.5px solid rgba(224,132,74,0.45);
+    font-size: 1.05rem;
+    font-weight: 500;
     outline: none;
-    background: rgba(255,235,200,0.05);
-    color: #f0e0c8;
+    background: rgba(255,235,200,0.08);
+    color: #f6ead6;
     backdrop-filter: blur(10px);
-    transition: border-color 0.2s;
+    box-shadow: 0 0 0 1px rgba(192,98,47,0.12), 0 6px 22px rgba(0,0,0,0.28);
+    transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
   }
-  #search:focus { border-color: rgba(192,98,47,0.4); }
-  #search::placeholder { color: rgba(240,224,200,0.4); }
+  #search:hover { border-color: rgba(224,132,74,0.65); background: rgba(255,235,200,0.10); }
+  #search:focus { border-color: rgba(224,132,74,0.9); box-shadow: 0 0 0 3px rgba(192,98,47,0.28), 0 6px 22px rgba(0,0,0,0.30); }
+  #search::placeholder { color: rgba(240,224,200,0.62); font-weight: 500; }
 
   /* Grid */
   .game-grid {
@@ -280,6 +283,24 @@
     pointer-events: none;
     opacity: 1;
   }
+
+  /* ── Random game picker ── */
+  #rr-overlay{position:fixed;inset:0;z-index:999;display:none;flex-direction:column;align-items:center;justify-content:center;background:#0c0703;overflow:hidden;padding:24px;text-align:center}
+  #rr-overlay.on{display:flex}
+  #rr-bg{position:absolute;inset:0;background-size:cover;background-position:center;filter:blur(40px) brightness(.4);transform:scale(1.2);opacity:0;transition:opacity .5s ease;z-index:0}
+  #rr-bg.show{opacity:1}
+  #rr-close{position:absolute;top:18px;right:24px;z-index:3;font-size:30px;line-height:1;color:rgba(246,234,214,.7);cursor:pointer;background:none;border:none}
+  #rr-close:hover{color:#f6ead6}
+  #rr-label{position:relative;z-index:2;color:rgba(246,234,214,.55);font-weight:800;letter-spacing:3px;text-transform:uppercase;font-size:.8rem;margin-bottom:14px}
+  #rr-name{position:relative;z-index:2;color:#fff;font-weight:900;font-size:clamp(2rem,7vw,4.2rem);line-height:1.1;max-width:92vw;text-shadow:0 4px 30px rgba(0,0,0,.6)}
+  #rr-name.pop{animation:rr-pop .35s ease}
+  @keyframes rr-pop{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:scale(1)}}
+  #rr-controls{position:relative;z-index:2;display:flex;gap:16px;margin-top:40px}
+  .rr-btn{padding:15px 34px;border-radius:999px;font-size:1.05rem;font-weight:800;cursor:pointer;border:none;font-family:inherit}
+  .rr-again{background:rgba(255,235,200,.12);color:#f6ead6;border:1px solid rgba(255,235,200,.25);backdrop-filter:blur(8px)}
+  .rr-again:hover{background:rgba(255,235,200,.2)}
+  .rr-play{background:linear-gradient(135deg,#e0844a,#c0622f);color:#1a0f06}
+  .rr-play:hover{filter:brightness(1.08)}
 </style>
 <script>
   // ── GN GAME LOADER ── play.html?gn=<jsdelivr url>
@@ -313,10 +334,22 @@
   </div>
 
   <div id="search-container">
-    <input type="text" id="search" placeholder="Search games...">
+    <input type="text" id="search" placeholder="Search Games">
   </div>
 
   <div class="game-grid" id="game-grid" aria-live="polite"></div>
+
+  <!-- Random game picker -->
+  <div id="rr-overlay" aria-hidden="true">
+    <div id="rr-bg"></div>
+    <button id="rr-close" title="Close" aria-label="Close">&times;</button>
+    <div id="rr-label">Your random game</div>
+    <div id="rr-name"></div>
+    <div id="rr-controls">
+      <button class="rr-btn rr-again" id="rr-again">Different game</button>
+      <button class="rr-btn rr-play" id="rr-play">Play</button>
+    </div>
+  </div>
 
   <footer>
     <span id="time">--:<span class="seconds">--</span><span class="ampm">--</span></span>
@@ -363,14 +396,13 @@ Stumble Guys, ../media/cloudimages/icon_StumbleGuys.webp, ../app/cloud.html?game
 Granny, ../media/cloudimages/icon_Granny.webp, ../app/cloud.html?game=com.dvloper.granny, cloud
 Call of Duty®: Mobile, ../media/cloudimages/icon_CallofDutyMobile.webp, ../app/cloud.html?game=com.activision.callofduty.shooter, cloud
 Zalith Launcher 2 for Minecraft, ../media/cloudimages/icon_ZalithLauncher2forMinecraft.webp, ../app/cloud.html?game=com.movtery.zalithlauncher.v2, cloud
-Subway Surfers, ../media/cloudimages/icon_SubwaySurfers.webp, ../app/cloud.html?game=com.kiloo.subwaysurf, cloud
 Plants vs. Zombies™, ../media/cloudimages/icon_PlantsvsZombies.webp, ../app/cloud.html?game=com.ea.game.pvzfree_row, cloud
 My Singing Monsters, ../media/cloudimages/icon_MySingingMonsters.webp, ../app/cloud.html?game=com.bigbluebubble.singingmonsters.full, cloud
 Fall Guys, ../media/cloudimages/icon_FallGuys.webp, ../app/cloud.html?game=com.Mediatonic.FallGuys_client, cloud
 Retro Bowl, ../media/cloudimages/icon_RetroBowl.webp, ../app/cloud.html?game=com.newstargames.retrobowl, cloud
 Candy Crush Saga, ../media/cloudimages/icon_CandyCrushSaga.webp, ../app/cloud.html?game=com.king.candycrushsaga, cloud
 Squad Busters, ../media/cloudimages/icon_SquadBusters.webp, ../app/cloud.html?game=com.supercell.squad, cloud
-Random, ../media/gameimages/random.gif, ../games/random.html
+Subway Surfers, ../media/gameimages/subway-surfers.webp, ../games/subway-surfers/index.html
 Minecraft, ../media/gameimages/minecraft.png, ../games/EaglyMC/index.html
 Obby Faster, ../media/gameimages/obby-faster.png, ../games/obbyfaster.html
 Dune, ../media/gameimages/dune.jpg, ../games/dune.html
@@ -467,39 +499,107 @@ ChatGPT, ../media/cloudimages/icon_ChatGPT.webp, ../app/cloud.html?game=com.open
   let currentList = currentMode === 'tools' ? toolsList : gamesList;
 
   // ── RENDER ────────────────────────────────────────────────────────────────
-  function renderList(list) {
-    grid.innerHTML = '';
-    const frag = document.createDocumentFragment();
-    list.forEach(([title, img, link, isCloud]) => {
-      const shouldProxy = useProxy || ALWAYS_PROXY.includes(title);
-      let finalLink = link;
-      if (shouldProxy && !link.includes('proxy.texas-projects.xyz')) {
-        // Proxy needs a full URL, not a relative path like ../games/x.html
-        finalLink = PROXY_PREFIX + new URL(link, location.href).href;
-      }
-      const card = document.createElement('div');
-      card.className = 'game-card';
-      card.setAttribute('role', 'link');
-      card.tabIndex = 0;
-      card.onclick = () => go(finalLink);
-      card.onkeyup = e => { if (e.key === 'Enter') go(finalLink); };
+  const GAMES_BATCH = 30;
+  let _list = [], _count = 0, _io = null, _sentinel = null;
 
-      const badgeHTML = isCloud
-        ? `<div class="cloud-badge" aria-label="Cloud game">
-             <span class="dot"></span>
-             <span class="label">Cloud</span>
-           </div>`
-        : '';
-
-      card.innerHTML = `
+  function makeCard([title, img, link, isCloud]) {
+    const shouldProxy = useProxy || ALWAYS_PROXY.includes(title);
+    let finalLink = link;
+    if (shouldProxy && !link.includes('proxy.texas-projects.xyz')) {
+      finalLink = PROXY_PREFIX + new URL(link, location.href).href;
+    }
+    const card = document.createElement('div');
+    card.className = 'game-card';
+    card.setAttribute('role', 'link');
+    card.tabIndex = 0;
+    card.onclick = () => go(finalLink);
+    card.onkeyup = e => { if (e.key === 'Enter') go(finalLink); };
+    const badgeHTML = isCloud
+      ? `<div class="cloud-badge" aria-label="Cloud game"><span class="dot"></span><span class="label">Cloud</span></div>`
+      : '';
+    card.innerHTML = `
         <div class="img-wrap">
           <img src="${img}" alt="${title}" loading="lazy">
           ${badgeHTML}
         </div>
         <span title="${title}">${title}</span>`;
-      frag.appendChild(card);
-    });
-    grid.appendChild(frag);
+    return card;
+  }
+
+  function rrFinalLink(g) {
+    const title = g[0], link = g[2];
+    const shouldProxy = useProxy || ALWAYS_PROXY.includes(title);
+    if (shouldProxy && !link.includes('proxy.texas-projects.xyz')) {
+      return PROXY_PREFIX + new URL(link, location.href).href;
+    }
+    return link;
+  }
+
+  let rrChosen = null;
+
+  function rrPick() {
+    if (!gamesList.length) return;
+    rrChosen = gamesList[Math.floor(Math.random() * gamesList.length)];
+    const bg = document.getElementById('rr-bg');
+    const name = document.getElementById('rr-name');
+    bg.style.backgroundImage = 'url("' + rrChosen[1] + '")';
+    bg.classList.add('show');
+    name.textContent = rrChosen[0];
+    name.classList.remove('pop'); void name.offsetWidth; name.classList.add('pop');
+  }
+
+  function rrOpen() {
+    const ov = document.getElementById('rr-overlay');
+    ov.classList.add('on');
+    ov.setAttribute('aria-hidden', 'false');
+    document.getElementById('rr-play').onclick = () => { if (rrChosen) go(rrFinalLink(rrChosen)); };
+    document.getElementById('rr-again').onclick = rrPick;
+    document.getElementById('rr-close').onclick = rrClose;
+    rrPick();
+  }
+  function rrClose() {
+    const ov = document.getElementById('rr-overlay');
+    ov.classList.remove('on');
+    ov.setAttribute('aria-hidden', 'true');
+  }
+
+  function makeRandomCard() {
+    const card = document.createElement('div');
+    card.className = 'game-card';
+    card.setAttribute('role', 'link');
+    card.tabIndex = 0;
+    card.onclick = rrOpen;
+    card.onkeyup = e => { if (e.key === 'Enter') rrOpen(); };
+    card.innerHTML = `
+        <div class="img-wrap">
+          <img src="../media/gameimages/random.gif" alt="Random" loading="lazy">
+        </div>
+        <span title="Random game">\u{1F3B2} Random</span>`;
+    return card;
+  }
+
+  function renderMore() {
+    const end = Math.min(_count + GAMES_BATCH, _list.length);
+    const frag = document.createDocumentFragment();
+    for (let i = _count; i < end; i++) frag.appendChild(makeCard(_list[i]));
+    grid.insertBefore(frag, _sentinel);
+    _count = end;
+    if (_count >= _list.length && _io && _sentinel) _io.unobserve(_sentinel);
+  }
+
+  function renderList(list) {
+    _list = list; _count = 0;
+    grid.innerHTML = '';
+    if (!_sentinel) {
+      _sentinel = document.createElement('div');
+      _sentinel.setAttribute('aria-hidden', 'true');
+      _sentinel.style.cssText = 'grid-column:1/-1;height:1px';
+      _io = new IntersectionObserver(es => { if (es[0].isIntersecting) renderMore(); }, { rootMargin: '800px' });
+    }
+    if (currentMode === 'games') grid.appendChild(makeRandomCard());
+    grid.appendChild(_sentinel);
+    renderMore();
+    _io.observe(_sentinel);
   }
 
   // ── MODE SWITCH ───────────────────────────────────────────────────────────
@@ -523,7 +623,7 @@ ChatGPT, ../media/cloudimages/icon_ChatGPT.webp, ../app/cloud.html?game=com.open
     titleEl.classList.add('wave');
 
     document.title = isTools ? 'Rat Games Tools' : 'Rat Games';
-    searchEl.placeholder = isTools ? 'Search tools...' : 'Search games...';
+    searchEl.placeholder = isTools ? 'Search ' + toolsList.length + ' Tools' : 'Search ' + gamesList.length + ' Games';
     searchEl.value = '';
 
     btnGames.classList.toggle('active', !isTools);
@@ -549,6 +649,15 @@ ChatGPT, ../media/cloudimages/icon_ChatGPT.webp, ../app/cloud.html?game=com.open
   searchEl.addEventListener('input', () => {
     const q = searchEl.value.toLowerCase().trim();
     renderList(q ? currentList.filter(([t]) => t.toLowerCase().includes(q)) : currentList);
+  });
+
+  // "/" jumps straight to search
+  document.addEventListener('keydown', e => {
+    if (e.key !== '/') return;
+    const el = document.activeElement, tag = el && el.tagName ? el.tagName.toLowerCase() : '';
+    if (tag === 'input' || tag === 'textarea' || (el && el.isContentEditable)) return;
+    e.preventDefault();
+    searchEl.focus();
   });
 
   // ── CLOCK ─────────────────────────────────────────────────────────────────

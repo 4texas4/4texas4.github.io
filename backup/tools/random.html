@@ -1,1 +1,37 @@
-<script>fetch("https://ratproxy.vercel.app?https://www.boredbutton.com/random").then(r=>r.text()).then(t=>{let m=t.match(/<iframe[^>]+src="([^"]+)"/i);m&&document.body.appendChild(Object.assign(document.createElement("iframe"),{src:m[1],style:"position:fixed;top:0;left:0;width:100vw;height:100vh;border:0"}))})</script>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Random Website</title>
+<style>body{margin:0;height:100vh;display:flex;align-items:center;justify-content:center;background:#1a1008;color:#f0e0c8;font-family:Inter,system-ui,sans-serif}</style>
+</head>
+<body>
+<p>Picking a random website…</p>
+<script>
+  // Opens a random fun website. (The old version used ratproxy.vercel.app, which is down.)
+  const sites = [
+    "https://pointerpointer.com/",
+    "https://neal.fun/deep-sea/",
+    "https://neal.fun/size-of-space/",
+    "https://neal.fun/spend/",
+    "https://neal.fun/password-game/",
+    "https://neal.fun/infinite-craft/",
+    "https://neal.fun/absurd-trolley-problems/",
+    "https://www.windows93.net/",
+    "https://cat-bounce.com/",
+    "https://hackertyper.net/",
+    "https://zoomquilt.org/",
+    "https://thisissand.com/",
+    "https://www.koalastothemax.com/",
+    "https://longdogechallenge.com/",
+    "https://quickdraw.withgoogle.com/",
+    "https://patatap.com/",
+    "https://checkboxrace.com/",
+    "https://sandspiel.club/",
+    "https://heeeeeeeey.com/",
+    "https://onesquareminesweeper.com/"
+  ];
+  location.replace(sites[Math.floor(Math.random() * sites.length)]);
+</script>
+</body>
+</html>

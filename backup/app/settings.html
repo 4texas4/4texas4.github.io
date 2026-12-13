@@ -3,220 +3,144 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
-<title>Rat Games Settings</title>
+<title>Rat Games · Settings</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
 <style>
-  /* Reset */
-  * { margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-
-  :root {
-    --accent-color: #c0622f;
-    --bg-dark: #1a1008;
-    --glass-bg: rgba(255,235,200,0.05);
-    --glass-border: rgba(255,235,200,0.12);
+  *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+  :root{
+    --accent:#c0622f; --accent2:#e0844a; --cheese:#f2c14e;
+    --text:#f6e8d6; --muted:rgba(240,224,200,0.6);
+    --glass:rgba(32,20,10,0.6); --glass-brd:rgba(255,235,200,0.14);
   }
-
+  html,body{ height:100%; font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif; }
   body{
-    height:100vh;
-    background: transparent;
-    display:flex;
-    justify-content:center;
-    align-items:center;
-    color:#f0e0c8;
-    overflow:hidden;
-    position:relative;
-    flex-direction:column;
-    gap:40px;
+    min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    color:var(--text); overflow:hidden; position:relative; background:transparent; padding:24px;
   }
-
-  /* Warm overlay */
   body::before{
-    content:'';
-    position:fixed;
-    inset:0;
-    background:rgba(20,10,4,0.55);
-    z-index:0;
-    pointer-events:none;
+    content:''; position:fixed; inset:0; z-index:0; pointer-events:none;
+    background:radial-gradient(120% 90% at 50% 8%, rgba(20,10,4,0.12) 0%, rgba(20,10,4,0.58) 55%, rgba(16,8,3,0.85) 100%);
   }
 
-  /* Title */
-  h1{
-    font-size:6rem;
-    font-weight:700;
-    text-align:center;
-    z-index:1;
-    position:relative;
-    animation:float 6s ease-in-out infinite;
-    text-shadow:0 0 10px rgba(255,255,255,0.2),0 0 20px rgba(192,98,47,0.3);
+  .wrap{ position:relative; z-index:1; width:min(560px,94vw); display:flex; flex-direction:column; gap:22px; opacity:0; animation:rise .6s ease forwards; }
+  @keyframes rise{ from{opacity:0; transform:translateY(16px);} to{opacity:1; transform:none;} }
+
+  .head{ text-align:center; }
+  .head .eyebrow{ font-size:.7rem; font-weight:700; letter-spacing:.26em; text-transform:uppercase; color:var(--accent2); }
+  .head h1{ font-size:clamp(2rem,6vw,3rem); font-weight:900; letter-spacing:-0.03em; margin-top:6px;
+    background:linear-gradient(180deg,#fff6ea,#f3c88c 55%,var(--accent2)); -webkit-background-clip:text; background-clip:text; color:transparent; }
+
+  .card{
+    background:var(--glass); border:1px solid var(--glass-brd); border-radius:20px;
+    backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px);
+    box-shadow:0 18px 50px rgba(0,0,0,0.4); overflow:hidden;
   }
-  @keyframes float{0%{transform:translateY(0)}50%{transform:translateY(-15px)}100%{transform:translateY(0)}}
-
-  /* Settings container */
-  .settings-container{
-    z-index:1;
-    position:relative;
-    display:flex;
-    flex-direction:column;
-    align-items:center;
-    gap:20px;
-    background:rgba(0,0,0,0.3);
-    padding:30px 50px;
-    border-radius:20px;
-    box-shadow:0 0 30px rgba(0,0,0,0.5);
+  .row{
+    display:flex; align-items:center; gap:16px; padding:18px 20px;
+    border-bottom:1px solid rgba(255,235,200,0.08);
   }
+  .row:last-child{ border-bottom:none; }
+  .row .ic{ width:42px; height:42px; flex-shrink:0; border-radius:12px; display:grid; place-items:center;
+    background:rgba(192,98,47,0.18); color:var(--accent2); font-size:20px; }
+  .row .txt{ flex:1; min-width:0; }
+  .row .txt .t{ font-weight:700; font-size:.98rem; }
+  .row .txt .d{ font-size:.8rem; color:var(--muted); margin-top:2px; }
 
-  label{
-    display:flex;
-    align-items:center;
-    gap:12px;
-    font-size:1.8rem;
-    cursor:pointer;
-    user-select:none;
-  }
+  /* toggle */
+  .switch{ position:relative; width:52px; height:30px; flex-shrink:0; }
+  .switch input{ opacity:0; width:0; height:0; }
+  .slider{ position:absolute; inset:0; cursor:pointer; background:#2b1a0e; border:1px solid var(--glass-brd);
+    border-radius:999px; transition:.25s; }
+  .slider::before{ content:''; position:absolute; height:22px; width:22px; left:3px; top:3px;
+    background:#f0e0c8; border-radius:50%; transition:.25s; box-shadow:0 2px 6px rgba(0,0,0,0.4); }
+  input:checked + .slider{ background:var(--accent); border-color:var(--accent2); }
+  input:checked + .slider::before{ transform:translateX(21px); background:#fff; }
 
-  /* Custom toggle */
-  input[type="checkbox"]{
-    appearance:none;
-    width:50px;
-    height:28px;
-    background:#2b1a0e;
-    border-radius:14px;
-    position:relative;
-    outline:none;
-    cursor:pointer;
-    transition:0.3s;
-  }
+  .note{ text-align:center; font-size:.78rem; color:var(--muted); }
+  .note a{ color:var(--accent2); }
 
-  input[type="checkbox"]::before{
-    content:'';
-    position:absolute;
-    top:2px;
-    left:2px;
-    width:24px;
-    height:24px;
-    background:#f0e0c8;
-    border-radius:50%;
-    transition:0.3s;
-  }
-
-  input[type="checkbox"]:checked{
-    background:#c0622f;
-  }
-  input[type="checkbox"]:checked::before{
-    transform: translateX(22px);
-  }
-
-  /* Footer */
-  footer{
-    position:absolute;
-    bottom:20px;
-    display:flex;
-    gap:30px;
-    font-size:1.5rem;
-    align-items:center;
-    z-index:1;
-    flex-wrap:wrap;
-    justify-content:center;
-  }
-
-  footer span{
-    display:flex;
-    align-items:center;
-    position:relative;
-    padding:0 6px;
-  }
-
-  footer > span:not(:last-child)::after{
-    content:'';
-    position:absolute;
-    right:0;
-    top:50%;
-    transform:translateY(-50%);
-    width:1px;
-    height:60%;
-    background:rgba(255,255,255,0.3);
-  }
-
-  a{ color:#f0e0c8; text-decoration:none }
-  a:hover{ text-decoration:underline }
-
-  /* Clock */
-  #time{ display:flex; align-items:center; gap:2px; }
-  .seconds{ color:rgba(240,224,200,0.4); font-weight:400; margin-left:-5px; }
-  .ampm{ color:rgba(240,224,200,0.5); font-size:0.8em; margin-left:-8px; }
-
-  /* Battery */
-  .battery{ display:flex; align-items:center; gap:3px; }
-  .battery svg{ width:24px; height:24px; stroke:#f0e0c8; }
-
-  @media (max-width:600px){
-    footer{ flex-direction:column; gap:12px; bottom:10px; font-size:1.1rem }
-    footer span:not(:last-child)::after{ display:none }
-    h1{ font-size:4rem }
-    .settings-container{ padding:20px 30px }
-    label{ font-size:1.4rem; gap:8px }
-    input[type="checkbox"]{ width:40px; height:22px }
-    input[type="checkbox"]::before{ width:18px; height:18px }
-  }
+  /* status bar (matches home) */
+  .status{ position:fixed; bottom:20px; right:20px; z-index:2; max-width:calc(100vw - 110px);
+    display:flex; align-items:center; gap:4px; padding:8px; border-radius:16px;
+    background:var(--glass); border:1px solid var(--glass-brd);
+    backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px); box-shadow:0 10px 30px rgba(0,0,0,0.4); }
+  .status .chip{ display:flex; align-items:center; gap:7px; padding:6px 13px; border-radius:11px; font-size:.86rem; font-weight:600; white-space:nowrap; color:var(--text); text-decoration:none; }
+  .status .chip i{ font-size:15px; color:var(--accent2); }
+  .status .sep{ width:1px; height:20px; background:rgba(255,235,200,0.14); }
+  .status a.chip:hover{ background:rgba(192,98,47,0.24); color:#fff; }
+  #secs{ color:var(--muted); font-weight:500; } #ampm{ color:var(--muted); font-size:.78em; }
+  @media (max-width:640px){ .status .chip.date,.status .sep.s-date{ display:none; } }
+  .toast{ position:fixed; top:22px; left:50%; transform:translate(-50%,-14px); background:var(--glass); border:1px solid var(--accent2);
+    padding:10px 18px; border-radius:12px; font-size:.86rem; font-weight:600; opacity:0; pointer-events:none; transition:.2s; z-index:5; backdrop-filter:blur(12px); }
+  .toast.show{ opacity:1; transform:translate(-50%,0); }
 </style>
 </head>
 <body>
-  <h1>Rat Games Settings</h1>
+  <div class="wrap">
+    <div class="head">
+      <div class="eyebrow">Preferences</div>
+      <h1>Settings</h1>
+    </div>
 
-  <div class="settings-container">
-    <label>
-      <input type="checkbox" id="proxy-toggle">
-      Load games/tools through proxy
-    </label>
+    <div class="card">
+      <label class="row" for="proxy-toggle" style="cursor:pointer">
+        <div class="ic"><i class="ri-shield-keyhole-line"></i></div>
+        <div class="txt">
+          <div class="t">Load through proxy</div>
+          <div class="d">Route games &amp; tools through the proxy to help them open everywhere.</div>
+        </div>
+        <span class="switch"><input type="checkbox" id="proxy-toggle"><span class="slider"></span></span>
+      </label>
+
+      <label class="row" for="newtab-toggle" style="cursor:pointer">
+        <div class="ic"><i class="ri-external-link-line"></i></div>
+        <div class="txt">
+          <div class="t">Open games in a new tab</div>
+          <div class="d">Launch each game in its own tab instead of inside the site.</div>
+        </div>
+        <span class="switch"><input type="checkbox" id="newtab-toggle"><span class="slider"></span></span>
+      </label>
+
+    </div>
+
+    <div class="note">More coming soon · <a href="https://discord.gg/6Sp3DJMvCU" target="_blank" rel="noopener">Join the Discord</a></div>
   </div>
 
-  <footer>
-    <span id="time">--:<span class="seconds">--</span><span class="ampm">--</span></span>
+  <div class="status">
+    <span class="chip" id="time">--:--<span id="secs"></span><span id="ampm"></span></span>
+    <span class="sep s-date"></span>
+    <span class="chip date" id="date">—</span>
+    <span class="sep"></span>
+    <a class="chip" href="https://discord.gg/6Sp3DJMvCU" target="_blank" rel="noopener"><i class="ri-discord-fill"></i> Discord</a>
+  </div>
 
-    <span class="battery">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <rect x="1" y="6" width="18" height="12" rx="2" ry="2"></rect>
-        <line x1="23" y1="13" x2="23" y2="11"></line>
-      </svg>
-      <span id="battery-text">--%</span>
-    </span>
-
-    <span><a href="https://discord.gg/6Sp3DJMvCU" target="_blank" rel="noopener">Discord</a></span>
-  </footer>
+  <div class="toast" id="toast"></div>
 
 <script>
-  // Load saved proxy setting
-  const checkbox = document.getElementById('proxy-toggle');
-  checkbox.checked = localStorage.getItem('useProxy') === 'true';
+  const toast = (m)=>{ const t=document.getElementById('toast'); t.textContent=m; t.classList.add('show'); clearTimeout(toast._t); toast._t=setTimeout(()=>t.classList.remove('show'),1500); };
 
-  // Save setting on toggle
-  checkbox.addEventListener('change', () => {
-    localStorage.setItem('useProxy', checkbox.checked);
-    alert(`Proxy setting ${checkbox.checked ? 'enabled' : 'disabled'}`);
-  });
-
-  // Clock with 12-hour format and AM/PM
-  function updateTime(){
-    const now = new Date();
-    let hh = now.getHours();
-    const ampm = hh >= 12 ? 'PM' : 'AM';
-    hh = hh % 12 || 12;
-    const mm = String(now.getMinutes()).padStart(2,'0');
-    const ss = String(now.getSeconds()).padStart(2,'0');
-    document.getElementById('time').innerHTML = `${hh}:${mm}:<span class="seconds">${ss}</span><span class="ampm">${ampm}</span>`;
-  }
-  setInterval(updateTime,1000);
-  updateTime();
-
-  // Battery percentage
-  const batteryText = document.getElementById('battery-text');
-  if (navigator.getBattery){
-    navigator.getBattery().then(b => {
-      function upd(){ batteryText.textContent = `${Math.round(b.level*100)}%`; }
-      b.addEventListener('levelchange', upd);
-      b.addEventListener('chargingchange', upd);
-      upd();
+  // Bind a checkbox to a localStorage key
+  function bind(id, key, onMsg, offMsg){
+    const el = document.getElementById(id);
+    el.checked = localStorage.getItem(key) === 'true';
+    el.addEventListener('change', ()=>{
+      localStorage.setItem(key, el.checked);
+      toast(el.checked ? onMsg : offMsg);
     });
-  } else { batteryText.textContent='N/A'; }
+  }
+  bind('proxy-toggle','useProxy','Proxy on','Proxy off');
+  bind('newtab-toggle','openNewTab','Games open in a new tab','Games open in the site');
+
+  // Clock
+  function tick(){
+    const n=new Date(); let h=n.getHours(); const ap=h>=12?'PM':'AM'; h=h%12||12;
+    const m=String(n.getMinutes()).padStart(2,'0'), s=String(n.getSeconds()).padStart(2,'0');
+    document.getElementById('time').innerHTML=`${h}:${m}<span id="secs">:${s}</span><span id="ampm"> ${ap}</span>`;
+    document.getElementById('date').textContent=n.toLocaleDateString([], {weekday:'short',month:'short',day:'numeric'});
+  }
+  setInterval(tick,1000); tick();
 </script>
 </body>
 </html>

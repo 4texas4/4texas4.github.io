@@ -281,6 +281,25 @@
     opacity: 1;
   }
 </style>
+<script>
+  // ── GN GAME LOADER ── play.html?gn=<jsdelivr url>
+  // Stops this page immediately, fetches the game's HTML, and replaces the whole page with it.
+  (function(){
+    var u = new URLSearchParams(location.search).get('gn');
+    if (!u || !/^https:\/\/cdn\.jsdelivr\.net\/gh\/freebuisness\//.test(u)) return;
+    // swallow the rest of play.html as hidden text so none of its scripts/elements run
+    document.write('<plaintext style="display:none">');
+    fetch(u).then(function(r){ if(!r.ok) throw new Error('HTTP ' + r.status); return r.text(); }).then(function(h){
+      if (!/<base[\s>]/i.test(h)) {     // let relative paths in the game resolve to jsDelivr
+        var base = '<base href="' + u.replace(/[^\/]*$/, '') + '">';
+        h = /<head[^>]*>/i.test(h) ? h.replace(/<head[^>]*>/i, function(m){ return m + base; }) : base + h;
+      }
+      document.open(); document.write(h); document.close();
+    }).catch(function(e){
+      document.open(); document.write('<body style="background:#1a1008;color:#f0e0c8;font-family:sans-serif;padding:40px">Could not load game (' + e.message + ').</body>'); document.close();
+    });
+  })();
+</script>
 </head>
 <body>
 
@@ -316,12 +335,13 @@
   const ALWAYS_PROXY = ["Roblox 2", "Fortnite 2"];
   const PROXY_PREFIX = "https://proxy.texas-projects.xyz?";
   const useProxy = localStorage.getItem('useProxy') === 'true';
+  const openNewTab = localStorage.getItem('openNewTab') === 'true';
+  const go = (link) => { if (openNewTab) window.open(link, '_blank', 'noopener'); else window.location.href = link; };
 
   // ── GAMES LIST ────────────────────────────────────────────────────────────
   // Format: Name, imageUrl, link
   // Add ", cloud" as a 4th field to show the cloud badge on that card.
   const rawGameList = `
-Random, ../media/gameimages/random.gif, ../games/random.html
 Roblox, ../media/cloudimages/icon_Roblox.webp, ../app/cloud.html?game=com.roblox.client, cloud
 Brawl Stars, ../media/cloudimages/icon_BrawlStars.webp, ../app/cloud.html?game=com.supercell.brawlstars, cloud
 Clash Royale, ../media/cloudimages/icon_ClashRoyale.webp, ../app/cloud.html?game=com.supercell.clashroyale, cloud
@@ -350,308 +370,28 @@ Fall Guys, ../media/cloudimages/icon_FallGuys.webp, ../app/cloud.html?game=com.M
 Retro Bowl, ../media/cloudimages/icon_RetroBowl.webp, ../app/cloud.html?game=com.newstargames.retrobowl, cloud
 Candy Crush Saga, ../media/cloudimages/icon_CandyCrushSaga.webp, ../app/cloud.html?game=com.king.candycrushsaga, cloud
 Squad Busters, ../media/cloudimages/icon_SquadBusters.webp, ../app/cloud.html?game=com.supercell.squad, cloud
-Roblox 2, ../media/gameimages/roblox.png, https://nowgg.fun/apps/a/19900/b.html
-Fortnite 2, ../media/gameimages/fortnite.webp, https://nowgg.fun/apps/aptoide/5874/aptoide.html?deep_link=aptoidesearch://com.epicgames.fortnite
-Rat Simulator, ../media/gameimages/rat.png, https://ratcar.netlify.app/
-1v1.lol, ../media/gameimages/1v1lol.png, https://1v1lol-unblocked-free.github.io/
-Minecraft, ../media/gameimages/minecraft.png, https://4texas4.github.io/EaglyMC/
-Clash Royale, ../media/gameimages/clash.png, https://www.friv.com/z/games/clashofvikings/index-x.html
-Geometry Dash, ../media/gameimages/geometry-dash.png, https://geometrydashwave.io/game/gd/?v=5
-Obby Faster, ../media/gameimages/obby-faster.png, https://4texas4.github.io/files/games/obbyfaster.html
-Daddy Long Legs, ../media/gameimages/daddy-long-legs.png, https://class811.github.io/g50/daddy-long-legs/
-Drive Mad, ../media/gameimages/dmad.png, https://drive-madgame.github.io/file/
+Random, ../media/gameimages/random.gif, ../games/random.html
+Minecraft, ../media/gameimages/minecraft.png, ../games/EaglyMC/index.html
+Obby Faster, ../media/gameimages/obby-faster.png, ../games/obbyfaster.html
 Dune, ../media/gameimages/dune.jpg, ../games/dune.html
-Subway Surfers, ../media/gameimages/subway-surfers.webp, https://szhong.4399.com/4399swf//upload_swf/ftp35/liuxinyu/20210324/jj01/index.html
 Hill Climb Racing, ../media/gameimages/hcr.webp, ../games/hillclimbracing.html
 Magic Tiles 3, ../media/gameimages/magic-tiles-3.png, ../games/magic-tiles-3.html
-2048, ../media/gameimages/2048.png, https://www.hoodamath.com/mobile/games/2048-game/game.html?nocheckorient=1
-9007199254740992, ../media/gameimages/9007199254740992.png, https://dmitrykuzmenko.github.io/2048/
-A Dance of Fire and Ice, ../media/gameimages/adofai.png, https://www.gamenora.com/upload/games/html5/A%20Dance%20of%20Fire%20and%20Ice/
-A Difficult Game About Climbing, ../media/gameimages/a-difficult-game-about-climbing.jpg, https://g.vseigru.net/10/igra-a-difficult-game-about-climbing/game.html
-Among Us, ../media/gameimages/among-us.jpg, https://coolubg.github.io/coolubg-list/among-us-online-scratch/
-Among Us Singleplayer, ../media/gameimages/among-us.jpg, https://kdata1.com/2020/12/3054073/
-Angry Birds, ../media/gameimages/angry-birds.jpg, https://funhtml5games.com/angrybirds/index.html
-Backflip Dive 3D, ../media/gameimages/backflip-dive-3D.png, https://html5.gamedistribution.com/rvvASMiM/a9d7229d3be14c0284d5281d125f27f3/index.html?gd_sdk_referrer_url=https%3A%2F%2Fgamaverse.com%2Fbackflip-dive-3d-game%2F&gd_zone_config=eyJwYXJlbnRVUkwiOiJodHRwczovL2dhbWF2ZXJzZS5jb20vYmFja2ZsaXAtZGl2ZS0zZC1nYW1lLyIsInBhcmVudERvbWFpbiI6ImdhbWF2ZXJzZS5jb20iLCJ0b3BEb21haW4iOiJnYW1hdmVyc2UuY29tIiwiaGFzSW1wcmVzc2lvbiI6ZmFsc2UsImxvYWRlckVuYWJsZWQiOnRydWUsImhvc3QiOiJodG1sNS5nYW1lZGlzdHJpYnV0aW9uLmNvbSIsInZlcnNpb24iOiIxLjUuMTcifQ%253D%253D
-Backflipper, ../media/gameimages/backflipper.png, https://ubg76.gitlab.io/backflipper/
-Backrooms 2D, ../media/gameimages/backrooms2d.webp, https://selenite.cc/semag/2d/index.html
-Backrooms 3D, ../media/gameimages/backrooms3d.webp, https://kdata1.com/2022/05/backroom16/
-Bad Ice Cream 1, ../media/gameimages/bad-ice-cream.webp, https://szhong.4399.com/4399swf//upload_swf/ftp35/liuxinyu/20210128/x4/index.html
-Bad Ice Cream 2, ../media/gameimages/bad-ice-cream.webp, https://szhong.4399.com/4399swf//upload_swf/ftp35/liuxinyu/20210128/x6/index.html
-Bad Ice Cream 3, ../media/gameimages/bad-ice-cream.webp, https://szhong.4399.com/4399swf//upload_swf/ftp35/liuxinyu/20210128/x5/index.html
-Bad Parenting, ../media/gameimages/bad-parenting.jpg, https://4texas4.github.io/files/games/Bad%20Parenting%201.html
-Baldi's Basics, ../media/gameimages/baldis-basics.png, https://baldis-basics-online.github.io/file/
-Ball Hop, ../media/gameimages/hop-ball.png, https://ug17.github.io/play/Ball-Hop/
-Basket Random, ../media/gameimages/basketrandom.png, https://t9lat22.github.io/basket-random/
-BasketBall Stars, ../media/gameimages/basketball-stars.jpg, https://basketball-stars.io/game/basketball-stars/
-Bit Planes, ../media/gameimages/bit-planes.png, https://medv.io/bit-planes/
-Bitlife, ../media/gameimages/bit-life.png, https://tylerpalko.github.io/gamehub/bitlife/
-Blob Opera, ../media/gameimages/blob-opera.png, https://gacembed.withgoogle.com/blob-opera/#/
-Block Blast, ../media/gameimages/block-blast.webp, https://reunbozdo.github.io/
-Bloons Tower Defense, ../media/gameimages/bloons-tower-defense.png, https://ad-freegames.github.io/flash/game/bloons-tower-defense.html
-Bloxd, ../media/gameimages/bloxd.png, https://bloxd.io/
-Bloxorz, ../media/gameimages/bloxorz.png, https://ad-freegames.github.io/flash/game/bloxorz.html
-Bob the robber 2, ../media/gameimages/BobTheRobber.webp, https://t9lat22.github.io/bob-the-robber-2/
-Bongo Cat, ../media/gameimages/bongocat.png, https://bongo.cat/
-Bonk, ../media/gameimages/bonk.png, https://multiplayer.gg/physics/
-Boxing Random, ../media/gameimages/boxingrandom.png, https://soccerrandomgame.com/gg/boxing-random/
-Break Stick Completely, ../media/gameimages/break-stick-completly.png, https://storage.y8.com/y8-studio/html5/Playgama/break_stick_completely/?key=y8&value=default
-Car Drawing Game, ../media/gameimages/Car-Drawing-Game.png, https://slope-game.github.io/car-drawing-game/
-Car Simulator Arena, ../media/gameimages/car-simulator-arena.png, https://files.vitalitygames.com/games/webgl/2017/12/13/car-simulator-arena/
-Cat Tennis, ../media/gameimages/cat-tennis.jpg, https://sz-games.github.io/Games11/cat%20tennis/
-Charlie The Steak, ../media/gameimages/charlie-the-steak.webp, https://charliethesteakonline.com/gg/charlie-the-steak-online/
-Choir, ../media/gameimages/choir.jpeg, https://d21u3ic0kp9e91.cloudfront.net/choir/04/index.html
-CircleO, ../media/gameimages/circleo.jpeg, https://g.igroutka.ru/games/164/aJQAOvjXMnFLdVPS/circloo/
-Climbing Over It, ../media/gameimages/getting-over-it.jpg, https://ubg76.gitlab.io/climbing-over-it/
-Cluster Rush, ../media/gameimages/cluster-rush.jpeg, https://www.yoosfuhl.com/game/clusterrush/game.html
-Color Combat, ../media/gameimages/color-combat.webp, https://cbgamesdev.github.io/chilibowlflash/colorcombat.html
-Color Roll 3D, ../media/gameimages/color-roll-3d.webp, https://html5.gamedistribution.com/rvvASMiM/a216492f41f74bd8ad98eb55ad097dda/index.html?gd_sdk_referrer_url=https://www.mathnook.com/fun-games-2/color-roll-3d.html&gd_zone_config=eyJwYXJlbnRVUkwiOiJodHRwczovL3d3dy5tYXRobm9vay5jb20vZnVuLWdhbWVzLTIvY29sb3Itcm9sbC0zZC5odG1sIiwicGFyZW50RG9tYWluIjoibWF0aG5vb2suY29tIiwidG9wRG9tYWluIjoibWF0aG5vb2suY29tIiwiaGFzSW1wcmVzc2lvbiI6ZmFsc2UsImxvYWRlckVuYWJsZWQiOnRydWUsImhvc3QiOiJodG1sNS5nYW1lZGlzdHJpYnV0aW9uLmNvbSIsInZlcnNpb24iOiIxLjUuMTcifQ%253D%253D
-Color Tunnel, ../media/gameimages/color-tunnel.webp, https://html5.gamedistribution.com/rvvASMiM/b0ade7a13a4d50bc3f65e2401b55c8/index.html?gd_sdk_referrer_url=https://colortunnel.io&gd_zone_config=eyJwYXJlbnRVUkwiOiJodHRwczovL2NvbG9ydHVubmVsLmlvIiwicGFyZW50RG9tYWluIjoiY29sb3J0dW5uZWwuaW8iLCJ0b3BEb21haW4iOiJjb2xvcnR1bm5lbC5pbyIsImhhc0ltcHJlc3Npb24iOmZhbHNlLCJsb2FkZXJFbmFibGVkIjp0cnVlLCJob3N0IjoiaHRtbDUuZ2FtZWRpc3RyaWJ1dGlvbi5jb20iLCJ2ZXJzaW9uIjoiMS41LjE3In0%253D
-Core Ball, ../media/gameimages/core-ball.png, https://bigsmacky3.github.io/games/flash48.html
-Cookie Clicker, ../media/gameimages/cookie-clicker.jpg, https://orcatech2711.github.io/nano/games/cookieclicker/index.html
-Crazy Cattle 3D, ../media/gameimages/crazy-cattle-3d.webp, https://rawcdn.githack.com/genizy/google-class/main/crazycattle3d/index.html
-Crazy Chicken 3D, ../media/gameimages/crazy-chicken-3d.jpeg, https://html-classic.itch.zone/html/13448030/crazychicken%20web%20port/index.html
-Crazy Crash 3d, ../media/gameimages/crazy-crash-3d.webp, https://4texas4.github.io/files/games/crazycrash3d.html
-Crazy Kitty 3d, ../media/gameimages/crazy-kitty-3d.jpeg, https://1games.io/game/crazy-kitty-3d/
-Creatur, ../media/gameimages/creatur.jpeg, https://www.creatur.io/
-Cut The Rope, ../media/gameimages/cut-the-rope.png, https://cbgamesdev.github.io/chilibowlflash/ctr/index.html
-Cyber Race, ../media/gameimages/cyber-race.png, https://4texas4.github.io/files/games/cybercarspunkracing.html
-Dante, ../media/gameimages/dante.png, https://bidoofery.github.io/nativegames/dante/
-Defend Your Nuts, ../media/gameimages/defend-your-nuts.webp, https://www.friv.com/z/games/defendyournuts/game.html
-Digdig, ../media/gameimages/digdig.jpeg, https://digdig.io/
-Doblox, ../media/gameimages/doblox.png, https://4texas4.github.io/files/games/DOBLOX.html
-Donkey Kong, ../media/gameimages/donkey-kong.webp, https://jiwjfowhfusfdgfigiydgsifygdiyfgdi.netlify.app/games/donkeykong64/
-Doodle Cricket, ../media/gameimages/doodle-cricket.jpeg, https://f3.silvergames.com/m/doodle-cricket/
-Doodle Jump, ../media/gameimages/doodle-jump.webp, https://doodle-jump.co/game/doodle-jump/
-Doom, ../media/gameimages/doom.jpg, https://raz0red.github.io/webprboom/
-Draw Climber, ../media/gameimages/draw-climber.webp, https://unblockedgames76.gitlab.io/draw-climber/
-Dreader, ../media/gameimages/dreader.webp, https://bidoofery.github.io/nativegames/dreader/
-DreadHead Parkour, ../media/gameimages/dreadhead-parkour.jpeg, https://bestofgooglesites.com/games/dreadhead-parkour/index.html
-Drift Boss, ../media/gameimages/drift-boss.png, https://www.hoodamath.com/mobile/games/drift-boss/game.html?nocheckorient=1
-Duck Life, ../media/gameimages/duck-life.jpeg, https://narrow-one.github.io/n/duck-life/
-Duck Life 2, ../media/gameimages/duck-life2.webp, https://gswitch3.github.io/g/duck-life-2-world-champion/
-Duck Life 3, ../media/gameimages/duck-life-3.jpeg, https://www.hoodamath.com/mobile/games/duck-life-3-evolution/game.html?nocheckorient=1
-Duck Life 4, ../media/gameimages/duck-life4.jpeg, https://htmlxm.github.io/h/duck-life-4/
-Earn To Die, ../media/gameimages/Earn_to_Die.png, https://selenite.cc/semag/ern/index.html
-Eggy Car, ../media/gameimages/eggy-car.webp, https://ubg98.github.io/EggyCar/
-Elastic Man, ../media/gameimages/ElasticMan.webp, https://d21u3ic0kp9e91.cloudfront.net/elasticman/0/index.html
-Escape Road Winter, ../media/gameimages/escaperoadwinter.png, https://azgames.io/escape-road-winter.embed
-Factory Balls Forever, ../media/gameimages/factory-balls-forever.jpeg, https://tylerpalko.github.io/gamehub/factoryballsforever/
-Feud, ../media/gameimages/Google_Feud.webp, https://googlefeud.com/
-Fire Boy Water Girl, ../media/gameimages/fireboy&watergirl.webp, https://html5.gamedistribution.com/rvvASMiM/03f124074b0049f89fdace0cacf8ead5/index.html?gd_zone_config=eyJwYXJlbnRVUkwiOiJodHRwczovL2h0bWw1LmdhbWVkaXN0cmlidXRpb24uY29tLzAzZjEyNDA3NGIwMDQ5Zjg5ZmRhY2UwY2FjZjhlYWQ1LyIsInBhcmVudERvbWFpbiI6Imh0bWw1LmdhbWVkaXN0cmlidXRpb24uY29tIiwidG9wRG9tYWluIjoiaHRtbDUuZ2FtZWRpc3RyaWJ1dGlvbi5jb20iLCJoYXNJbXByZXNzaW9uIjpmYWxzZSwibG9hZGVyRW5hYmxlZCI6dHJ1ZSwiaG9zdCI6Imh0bWw1LmdhbWVkaXN0cmlidXRpb24uY29tIiwidmVyc2lvbiI6IjEuNS4xNyJ9
-Flappy Bird, ../media/gameimages/FlappyBird.webp, https://www.hoodamath.com/mobile/games/flappy-bird/game.html
-Flight, ../media/gameimages/flight.jpeg, https://games.engineering.com/PaperFlight1/index.html
-Flow Lines, ../media/gameimages/flow-lines.webp, https://html5.gamedistribution.com/rvvASMiM/a7a0226fd3c349caaa3c41ca63680d3a/index.html?gd_sdk_referrer_url=https://www.y8.com/games/flow_lines&gd_zone_config=eyJwYXJlbnRVUkwiOiJodHRwczovL3d3dy55OC5jb20vZ2FtZXMvZmxvd19saW5lcyIsInBhcmVudERvbWFpbiI6Ink4LmNvbSIsInRvcERvbWFpbiI6Ink4LmNvbSIsImhhc0ltcHJlc3Npb24iOmZhbHNlLCJsb2FkZXJFbmFibGVkIjp0cnVlLCJob3N0IjoiaHRtbDUuZ2FtZWRpc3RyaWJ1dGlvbi5jb20iLCJ2ZXJzaW9uIjoiMS41LjE3In0%253D&key=y8&value=default
-Fluid Sim, ../media/gameimages/fluid-sim.jpeg, https://fivestarontop.pages.dev/fluidsim/
-FNAF 1, ../media/gameimages/fnaf.png, https://run3.io/popgame/fnaf/fnaf1/
-FNAF 2, ../media/gameimages/fnaf2.webp, https://run3.io/popgame/fnaf/fnaf2.html
-FNAF 4, ../media/gameimages/fnaf4.webp, https://run3.io/popgame/fnaf/fnaf4.html
-FNAF 3, ../media/gameimages/fnaf3.webp, https://run3.io/popgame/fnaf/fnaf3.html
-Free Rider Jumps, ../media/gameimages/free-rider-jumps.webp, https://freeriderjumps.com/
-Friday Night Funkin', ../media/gameimages/friday-night-funkin.png, https://4texas4.github.io/FNF
-Fruit Basket, ../media/gameimages/fruit-basket.png, https://html5.gamedistribution.com/rvvASMiM/634a50cca48b4c0d87cedb3add5c5c81/index.html?gd_zone_config=eyJwYXJlbnRVUkwiOiJodHRwczovL2h0bWw1LmdhbWVkaXN0cmlidXRpb24uY29tLzYzNGE1MGNjYTQ4YjRjMGQ4N2NlZGIzYWRkNWM1YzgxLyIsInBhcmVudERvbWFpbiI6Imh0bWw1LmdhbWVkaXN0cmlidXRpb24uY29tIiwidG9wRG9tYWluIjoiaHRtbDUuZ2FtZWRpc3RyaWJ1dGlvbi5jb20iLCJoYXNJbXByZXNzaW9uIjpmYWxzZSwibG9hZGVyRW5hYmxlZCI6dHJ1ZSwiaG9zdCI6Imh0bWw1LmdhbWVkaXN0cmlidXRpb24uY29tIiwidmVyc2lvbiI6IjEuNS4xNyJ9
-Fruit Ninja, ../media/gameimages/fruit-ninja.jpeg, https://emulatoros.github.io/gfile/fruitninja/
-G-Switch 4 Creator, ../media/gameimages/g-switch-4.jpeg, https://www.seriusgames.com/html5/g-switch-4-1.3.32/
-Go Ball, ../media/gameimages/go-ball.webp, https://t9lat22.github.io/go-ball/
-Gobble, ../media/gameimages/gobble.webp, https://sz-games.github.io/Games11/Gobble/Gobble.html
-Going Balls, ../media/gameimages/going-balls.webp, https://html5.gamedistribution.com/rvvASMiM/2d44a0c8ce704965b2031bcc4ae6a9a8/index.html?gd_zone_config=eyJwYXJlbnRVUkwiOiJodHRwczovL2h0bWw1LmdhbWVkaXN0cmlidXRpb24uY29tLzJkNDRhMGM4Y2U3MDQ5NjViMjAzMWJjYzRhZTZhOWE4LyIsInBhcmVudERvbWFpbiI6Imh0bWw1LmdhbWVkaXN0cmlidXRpb24uY29tIiwidG9wRG9tYWluIjoiaHRtbDUuZ2FtZWRpc3RyaWJ1dGlvbi5jb20iLCJoYXNJbXByZXNzaW9uIjpmYWxzZSwibG9hZGVyRW5hYmxlZCI6dHJ1ZSwiaG9zdCI6Imh0bWw1LmdhbWVkaXN0cmlidXRpb24uY29tIiwidmVyc2lvbiI6IjEuNS4xNyJ9
-Google Baseball, ../media/gameimages/google-baseball.webp, https://freeonlinegames.github.io/fourth-of-july-2019.html
-Google Snake Mods, ../media/gameimages/google-snake.webp, https://googlesnakemods.com/v/current/
-Granny, ../media/gameimages/granny.webp, https://1games.io/game/granny-horror/
-Grow a Garden, ../media/gameimages/grow-a-garden.jpeg, https://script.google.com/macros/s/AKfycbwK_YDMKEccZyVOz_fpe66G4Je4VyFPdT10OdaKpM699Utzbq41n2m6OXqAzpX0oqrLTA/exec
-GTA, ../media/gameimages/gta.png, https://cbgamesdev.github.io/chilibowlflash/GBA-gh-pages/launcher.html#gta
-Happy Filled Glass, ../media/gameimages/Happy-Filled-Glass.jpg, https://www.hoodamath.com/mobile/games/happy-filled-glass/game.html?nocheckorient=1
-Happy Wheels, ../media/gameimages/happy-wheels.jpeg, https://happy-wheels-online.github.io/file/
-Helix Jump, ../media/gameimages/helix-jump.jpeg, https://cdn.gamesnacks.com/helixjump1/gameCode/index.html
-Hextris, ../media/gameimages/hextris.webp, https://hextris.io/
-Hoop Stack, ../media/gameimages/hoop-stack.webp, https://html5.gamedistribution.com/rvvASMiM/4b17dd99b4b3438680a3051a44912adb/index.html?gd_zone_config=eyJwYXJlbnRVUkwiOiJodHRwczovL2h0bWw1LmdhbWVkaXN0cmlidXRpb24uY29tLzRiMTdkZDk5YjRiMzQzODY4MGEzMDUxYTQ0OTEyYWRiLyIsInBhcmVudERvbWFpbiI6Imh0bWw1LmdhbWVkaXN0cmlidXRpb24uY29tIiwidG9wRG9tYWluIjoiaHRtbDUuZ2FtZWRpc3RyaWJ1dGlvbi5jb20iLCJoYXNJbXByZXNzaW9uIjpmYWxzZSwibG9hZGVyRW5hYmxlZCI6dHJ1ZSwiaG9zdCI6Imh0bWw1LmdhbWVkaXN0cmlidXRpb24uY29tIiwidmVyc2lvbiI6IjEuNS4xNyJ9
-House Of Hazards, ../media/gameimages/house-of-hazards.jpeg, https://t9lat22.github.io/house-of-hazards/
-Hypersnake, ../media/gameimages/hypersnake.jpg, https://game-cdn.ikop.xyz/uploads/game/html5/7297/
-Idle Ants, ../media/gameimages/idle-ants.webp, https://szhong.4399.com/4399swf//upload_swf/ftp37/gamehwq/20211224/13/index.html
-Incredibox, ../media/gameimages/incredibox.png, https://incredibox-game.io/game/incredibox-mod/
-Interactive Buddy, ../media/gameimages/interactive-buddy.webp, https://cbgamesdev.github.io/chilibowlflash/ib.html
-Italian Brainrot Bike Rush, ../media/gameimages/italian-brainrot-bike-rush.jpeg, https://files.twoplayergames.org/files/games/h1/italian-brainrot-bike-rush-v01f/index.html
-Jelly Truck, ../media/gameimages/jelly-truck.webp, https://t9lat22.github.io/jelly-truck/
-Jetpack Joy Ride, ../media/gameimages/Jetpack_Joyride.png, https://emulatoros.github.io/gfile/jetpackjoyride/
-Keep Out, ../media/gameimages/keep-out.jpg, https://www.playkeepout.com/
-Kour, ../media/gameimages/kour.jpeg, https://kour.io/
-Kick The Teddy, ../media/gameimages/kick-the-teddy.webp, https://unblocked-games.s3.amazonaws.com/games/kick-the-teddy-bear/unblocked.html
-Lay Eggs, ../media/gameimages/lay-eggs.png, https://ubg76.gitlab.io/lay-eggs/
-Learn To Fly, ../media/gameimages/Learn-to-fly.webp, https://ad-freegames.github.io/flash/game/learn-to-fly.html
-Level Devil, ../media/gameimages/level-devil.jpeg, https://leveldevil2.io/game/level-devil-2/
-Little Alchemy, ../media/gameimages/little-alchemy.png, https://littlealchemy2.com/
-lolbeans.io, ../media/gameimages/lolbeans.webp, https://lolbeans.io/
-Long cat, ../media/gameimages/longcat.jpeg, https://game.enjoy4fun.com/longcat/v1/index.html
-Ludo, ../media/gameimages/ludo.jpeg, https://ludoking.com/play/
-Magic Cat, ../media/gameimages/magiccat.jpeg, https://html5-games.io/game/magic_cat/
-Make It Meme, ../media/gameimages/make-it-meme.png, https://gnhustgames.org/makeitmeme-source/#/
-Mario Kart 64, ../media/gameimages/mk64.png, https://jiwjfowhfusfdgfigiydgsifygdiyfgdi.netlify.app/games/mariokart64/
-Mini Monkey Mart, ../media/gameimages/mini-monkey-mart.jpeg, https://monkey-mart.io/iframe/index.html
-Monster Tracks, ../media/gameimages/monster-tracks.jpeg, https://monstertracks.github.io/file/
-Monster Trucks, ../media/gameimages/monster-trucks.png, https://4texas4.github.io/files/games/monstertruck.html
-Moto X3M, ../media/gameimages/motox3m.jpeg, https://motox3m.gitlab.io/game/moto-x3m/
-Narrow One, ../media/gameimages/narrow-one.webp, https://narrow.one/
-Neon Rider, ../media/gameimages/neon-riders.webp, https://html5.gamedistribution.com/rvvASMiM/3c48eb1a56064a83b3c2ca0acbe01bb2/index.html?gd_sdk_referrer_url=https%3A%2F%2Fwww.twoplayergames.org%2Fgame%2Fneon-rider&gd_zone_config=eyJwYXJlbnRVUkwiOiJodHRwczovL3d3dy50d29wbGF5ZXJnYW1lcy5vcmcvZ2FtZS9uZW9uLXJpZGVyIiwicGFyZW50RG9tYWluIjoidHdvcGxheWVyZ2FtZXMub3JnIiwidG9wRG9tYWluIjoidHdvcGxheWVyZ2FtZXMub3JnIiwiaGFzSW1wcmVzc2lvbiI6ZmFsc2UsImxvYWRlckVuYWJsZWQiOnRydWUsImhvc3QiOiJodG1sNS5nYW1lZGlzdHJpYnV0aW9uLmNvbSIsInZlcnNpb24iOiIxLjUuMTcifQ%253D%253D
-Neon Swing, ../media/gameimages/NeonSwing.jpg, https://mazahackasgan.github.io/neon-swing/
-Nut Clicker, ../media/gameimages/nutclicker.png, https://nutsimulator.github.io/index.html
-Obby But Your On A Bike, ../media/gameimages/obby-but-youre-on-a-bike.webp, https://db.duck.quackprep.com/html/obby_but_youre_on_a_bike/
-Obby Robby, ../media/gameimages/Obby-Robby-Only-up.webp, https://www.rapidwebapp.com/game/obbyrobby/index.html
-Only Up, ../media/gameimages/onlyup.jpg, https://g.vseigru.net/10/igra-onli-ap-2/
-Orange, ../media/gameimages/orange.jpeg, https://www.hoodamath.com/mobile/games/orange/game.html?nocheckorient=1
-Overtake, ../media/gameimages/overtake.jpg, https://play.fancade.com/621913A1EAF5CF24?istart=1&max_h=9999999&max_w=999999
-OvO, ../media/gameimages/OVO.jpeg, https://www.coolmathgames.com/sites/default/files/public_games/50208/
-Pacman, ../media/gameimages/Pacman.png, https://ad-freegames.github.io/flash/game/pacman.html
-Papa's Burgeria, ../media/gameimages/papas-burgeria.webp, https://t9lat22.github.io/papas-burgeria/
-Paper IO, ../media/gameimages/paper-io.webp, https://paperio-2.github.io/a9/paper-io-2/
-Pixel Gun 4D, ../media/gameimages/pixel-gun-4d.jpg, https://play.unity.com/api/v1/games/game/d4fc8fd5-f4eb-48e3-a64f-a76cceef7734/build/latest/frame
-Plants Versus Zombies, ../media/gameimages/pvz.png, https://roblnet13.github.io/pvz/game/iframe
-Pointer Pointer, ../media/gameimages/pointerpointer.jpg, https://pointerpointer.com/
-Poly Track, ../media/gameimages/polytrack.webp, https://t9lat22.github.io/polytrack/
-Pool, ../media/gameimages/pool.jpeg, https://www.hoodamath.com/mobile/games/8-ball-pool/game.html?nocheckorient=1
-Portal, ../media/gameimages/portal.jpg, https://75kh0.github.io/projects/portalflash/index.html
-Pull Pins, ../media/gameimages/pull-pins.webp, https://games.cdn.famobi.com/html5games/p/pull-pins/v220/?fg_domain=play.famobi.com&fg_aid=A-FAMOBI-COM&fg_uid=c24e5a78-927a-4b7c-a536-3452d1f57021&fg_pid=96ab9c2f-6013-4b31-96dc-ccb5c7a89329&fg_beat=955&original_ref=https%3A%2F%2Fgames.cdn.famobi.com%2F
-Push Your Luck, ../media/gameimages/Push-Your-Luck.webp, https://sz-games.github.io/Games2/push-your-luck/index.html
-Ragdoll Playground, ../media/gameimages/ragdoll-playground.png, https://1games.io/game/ragdoll-playground/
-Red Ball 4, ../media/gameimages/red-ball-4.png, https://redball4online.github.io/file/
-Re Run, ../media/gameimages/re-run.png, https://4texas4.github.io/files/games/RE_RUN.html
-Resizer, ../media/gameimages/resizer.png, https://www.hoodamath.com/mobile/games/resizer/game.html?nocheckorient=1
-Retro Bowl, ../media/gameimages/Retro_Bowl.png, https://game316009.konggames.com/gamez/0031/6009/live/index.html
-Rise Higher, ../media/gameimages/rise-higher.jpeg, https://www.hoodamath.com/mobile/games/rise-higher/game.html
-Rocket League, ../media/gameimages/Rocket_League.jpg, https://ubg77.github.io/edit/rocket-soccer-derby/
-Rocket Pult, ../media/gameimages/RocketPult.webp, https://scrap-metal.github.io/s9/rocket-pult/
-Rolling Ball 3D, ../media/gameimages/rolling-ball-3d.png, https://www.hoodamath.com/mobile/games/rolling-ball-3d/game.html?nocheckorient=1
-Run 3, ../media/gameimages/run-3.jpeg, https://lekug.github.io/tn6pS9dCf37xAhkJv/index.html
-Rythem Heaven, ../media/gameimages/RhythmHeaven.png, https://rightful-valuable-mum.glitch.me/
-Sandboxels, ../media/gameimages/sandboxels.jpeg, https://sandboxels.r74n.com/
-Sandtris, ../media/gameimages/sandtris.png, https://sandtris.com/
-Sausage Flip, ../media/gameimages/sausage-flip.webp, https://t9lat22.github.io/sausage-flip/
-School Boy Escape, ../media/gameimages/school-boy-escape.webp, https://4texas4.github.io/files/games/schoolboyescape.html
-Shell Shockers, ../media/gameimages/shell-shockers.png, https://scrambled.world/
-ShortCut Race, ../media/gameimages/shortcut-race.png, https://www.hoodamath.com/mobile/games/shortcut-race/game.html
-Simply Up, ../media/gameimages/simply-up.jpeg, https://blob.gamezfun.com/807c4b26-8eff-492e-9ba9-88d6e3694295/index.html?noads=true
-Sink It, ../media/gameimages/sink-it.jpeg, https://gamesonline86.github.io/sink-it/
-Skibidi Toilet Puzzle, ../media/gameimages/skibidi-toilet-puzzle.webp, https://g.igroutka.ru/games/23/sxwIYS2PNkzF9vul/rvvASMiM/0a5d7f62d76d464592bc5f99c2032b58/
-Sky Race 3D, ../media/gameimages/Sky Race 3D.webp, https://4texas4.github.io/files/games/skyrace3d.html
-Sky Riders, ../media/gameimages/sky-riders.webp, https://glseries.net/assets/applications/content/sky-riders/
-Slice Master, ../media/gameimages/slice-masters.webp, https://bitlifeonline.github.io/slice-master/
-Slope, ../media/gameimages/slope.webp, https://freeonlinegames.github.io/slope/
-Slow Roads, ../media/gameimages/slow-roads.jpeg, https://slowroads.io/
-Fast Roads, ../media/gameimages/slow-roads.jpeg, https://siegfriedschmidt.github.io/fastroads/
-Smash Karts, ../media/gameimages/smash-karts.webp, https://smashkarts.io/
-Smashy Roads, ../media/gameimages/smashy-roads.webp, https://game.azgame.io/escape-road-city/
-Smashyroads 2, ../media/gameimages/smashy-roads2.webp, https://azgames.io/escape-road-city-2.embed
-Snow Rider, ../media/gameimages/snowrider3d.png, https://itsvijaysingh.github.io/Snow-Rider3D/
-Soccer Random, ../media/gameimages/soccer-random.png, https://math-lessons.online/_games/soccer-random/
-Solitaire, ../media/gameimages/solitare.webp, https://www.calculators.org/games/solitaire/game.php
-Sprunki, ../media/gameimages/sprunki.png, https://www.yoosfuhl.com/game/sprunkiincredibox/index.html
-Squid Game, ../media/gameimages/Squid-Survival-Game-unblocked.jpg, https://www.yoosfuhl.com/game/squidgame/index.html
-Stack Game, ../media/gameimages/Stack.png, https://www.coolmathgames.com/sites/default/files/public_games/50382/
-Steal a Brainrot, ../media/gameimages/steal-a-brainrot.webp, https://script.google.com/macros/s/AKfycbxJalyip_ETy_kolDAlSVxdcnLtn16P6gIoJ5kDwt1abHFX32SUJEOLCWU31veTffv2/exec
-Stick Fight The Chaos, ../media/gameimages/Stick-Fight-The-Chaos.jpg, https://html5.gamedistribution.com/rvvASMiM/06cdcc1cd320472ab3f3574d702ff217/index.html?gd_sdk_referrer_url=https%3A%2F%2Fgamedistribution.com%2Fgames%2Fstick-fight-the-chaos%2F&gd_zone_config=eyJwYXJlbnRVUkwiOiJodHRwczovL2dhbWVkaXN0cmlidXRpb24uY29tL2dhbWVzL3N0aWNrLWZpZ2h0LXRoZS1jaGFvcy8iLCJwYXJlbnREb21haW4iOiJnYW1lZGlzdHJpYnV0aW9uLmNvbSIsInRvcERvbWFpbiI6ImFnZW9md2FyZ2FtZS5pbyIsImhhc0ltcHJlc3Npb24iOmZhbHNlLCJsb2FkZXJFbmFibGVkIjp0cnVlLCJob3N0IjoiaHRtbDUuZ2FtZWRpc3RyaWJ1dGlvbi5jb20iLCJ2ZXJzaW9uIjoiMS41LjE3In0%253D
-Stick RGP, ../media/gameimages/stickrgp.png, https://ad-freegames.github.io/flash/game/stick-rpg.html
-Stickman Hook, ../media/gameimages/stickmanhook.webp, https://mexisofunny.github.io/stickhook/
-Stumble Guys, ../media/gameimages/stumble-guys.png, https://www.stumbleguys.com/play
-Super Liquid Soccer, ../media/gameimages/super-liquid-soccer.png, https://gnhustgames.github.io/super-liquid-soccer/
-Super Mario 64, ../media/gameimages/supermario64.jpeg, https://4texas4.github.io/files/games/sm64.html
-Super Mario Bros, ../media/gameimages/SuperMarioBros.webp, https://jiwjfowhfusfdgfigiydgsifygdiyfgdi.netlify.app/games/supermariobros/
-SWOOOP, ../media/gameimages/swooops.jpg, https://playcanv.as/p/JtL2iqIH/
-Temple Run 2, ../media/gameimages/temple-run-2.png, https://www.yoosfuhl.com/game/templerun2/index.html
-The Impossible Quiz, ../media/gameimages/theimpossiblequiz.jpeg, https://ad-freegames.github.io/flash/game/the-impossible-quiz.html
-The Little Giant, ../media/gameimages/TheLittleGiant.jpg, https://grims.pro/_games/thelittlegiant/
-The Man from the Window, ../media/gameimages/ManFromTheWindow.webp, https://play.gamepix.com/the-man-from-the-window/embed?sid=e4515
-This is Sand, ../media/gameimages/thisissand.png, https://thisissand.com/
-Thorns And Balloons, ../media/gameimages/Thornsandballoons.webp, https://www.hoodamath.com/mobile/games/thorn-and-balloons/game.html
-Tiny Fishing, ../media/gameimages/tiny-fishing.jpeg, https://blackoutgames.pages.dev/games/annoyingfishgame
-Tomb Of The Mask, ../media/gameimages/totm.webp, https://cbgamesdev.github.io/chilibowlflash/totm/index.html
-Town Scaper, ../media/gameimages/townscaper.jpeg, https://oskarstalberg.com/Townscaper/
-Tunnel Rush 2, ../media/gameimages/tunnel-rush.png, https://gamesbun.github.io/tunnel-rush-2/
-Twisted Tangle, ../media/gameimages/twisted-tangle.png, https://cargames.click/twisted-tangle/
-Ultrakill, ../media/gameimages/ultrakill.png, https://html5.gdata1.com/ULTRAKILL%20Prelude/?v=20250827221755
-UnderTale, ../media/gameimages/undertale.jpg, https://truffled.lol/games/undertale-yellow/index.html
-UNO, ../media/gameimages/uno.png, https://www.xpgameplus.com/games/uno/default.html
-Vex 3, ../media/gameimages/vex3.jpg, https://tylerpalko.github.io/gamehub/vex3/
-Vex 4, ../media/gameimages/vex4.jpg, https://tylerpalko.github.io/gamehub/vex4/
-Vex 5, ../media/gameimages/vex5.jpg, https://tylerpalko.github.io/gamehub/vex5/
-Vex 6, ../media/gameimages/vex6.jpeg, https://tylerpalko.github.io/gamehub/vex6/
-Vex 7, ../media/gameimages/vex-7.png, https://tylerpalko.github.io/gamehub/vex7/
-Volley Random, ../media/gameimages/volley-random.jpeg, https://soccerrandomgame.com/gg/volleyball-random/
-War Bot, ../media/gameimages/war-bot.png, https://warbot.io/
-Weave Silk, ../media/gameimages/weavesilk.jpeg, https://jiwjfowhfusfdgfigiydgsifygdiyfgdi.netlify.app/apps/weavesilk/
-We Become What We Behold, ../media/gameimages/we-become-what-we-behold.webp, https://unblocked-games.s3.amazonaws.com/games/2024/more/we-become-what-we-behold/index.html
-Whack Your Boss, ../media/gameimages/whack-your-boss.webp, https://ad-freegames.github.io/flash/game/whack-your-boss.html
-Wheelie Bike, ../media/gameimages/wheelie-bike.webp, https://www.hoodamath.com/mobile/games/wheelie-bike/game.html
-Wood Turning, ../media/gameimages/wood-turning.webp, https://www.bestgames.com/games/Woodturning-3d/index.html?bestgames
-Worlds hardest Game, ../media/gameimages/worldshardestgame.png, https://cbgamesdev.github.io/chilibowlflash/hardestgame.html
-Worlds Hardest Game 2, ../media/gameimages/worldshardestgame2.jpg, https://cbgamesdev.github.io/chilibowlflash/hardestgame2.html
-xx142b2exe, ../media/gameimages/xx142.jpeg, https://tylerpalko.github.io/gamehub/xx142b2.exe/
-Zen Word, ../media/gameimages/zen-word.webp, https://4texas4.github.io/files/games/ZenWord.html
-Zuma, ../media/gameimages/zuma.png, https://4texas4.github.io/files/games/Zuma.html
-Line Rider, ../media/gameimages/line-rider.png, https://demonzero.lat/game/line.html
-Ragdoll Archers, ../media/gameimages/ragdoll-archers.png, https://db.duck.quackprep.com/html/ragdoll_archers/
-Race Survival Arena King, ../media/gameimages/race-survival-king.webp, https://db.duck.quackprep.com/html/race_survival_arena_king/
-99 Nights In a Forest, ../media/gameimages/99nights.webp, https://db.duck.quackprep.com/html/99_nights_in_the_forest/
-Retro Bowl College, ../media/gameimages/retro-bowl-college.webp, https://ethonion10.neocities.org/
-Hollow Knight, ../media/gameimages/hollow-night.jpg, https://db.duck.quackprep.com/html/hollow_knight/
-FNAF Pizzaria Simulator, ../media/gameimages/fnaf-pizzaria-simulator.jpeg, https://db.duck.quackprep.com/html/fnaf_pizzeria_simulator/
-Spider Dude Parkour, ../media/gameimages/Spider-Dude-Parkour.png, https://db.duck.quackprep.com/html/spider_dude_parkour/
-Growden IO, ../media/gameimages/growden.jpeg, https://db.duck.quackprep.com/html/growden_io/
-Rainbow Friends Return, ../media/gameimages/rainbow-friends.webp, https://db.duck.quackprep.com/html/rainbow_friends_return/
-Buckshot Roulette, ../media/gameimages/buckshot-roulette.webp, https://db.duck.quackprep.com/html/buckshot_roulette/
-The Binding Of Isaac, ../media/gameimages/thebindingisaac.jpeg, https://db.duck.quackprep.com/html/thebindingofisaac/
-Escape The Prison, ../media/gameimages/escape-the-prison.jpeg, https://db.duck.quackprep.com/html/escapetheprison/
-Funny Shooter 2, ../media/gameimages/funny-shooter.webp, https://db.duck.quackprep.com/html/funny_shooter_2/
-Spiral Roll, ../media/gameimages/spiral-roll.webp, https://db.duck.quackprep.com/html/spiral_roll/
-Duck Life 5, ../media/gameimages/duck-life5.jpeg, https://elite-gamez.github.io/g/Duck%20Life%205.html
-Duck Life Battle, ../media/gameimages/duck-life-battle.jpeg, https://elite-gamez.github.io/g/Duck%20Life%20Battle.html
-60 Seconds, ../media/gameimages/60seconds.jpg, https://www.puzzlegame.com/games/60-Seconds-Atomic-Adventure/index.html?yad
-Papers Grade Please, ../media/gameimages/grade-papers-please.webp, https://www.yad.com/games/Papers-Grade-Please/index.html?yad
-CS, ../media/gameimages/cs.jpg, https://db.duckmath.org/html/cs_online/
-Aquapark Io, ../media/gameimages/aquapark.png, https://unblocked-games.s3.amazonaws.com/games/slidepark-io/unblocked.html
-Attack Hole, ../media/gameimages/attackhole.webp, https://html5.gamedistribution.com/fb2c54f5d26c4009ae5b5dafca416c99/?gdpr-targeting=1&gd_sdk_referrer_url=https://www.silvergames.com/en/black-hole-attack
-Bottle Jump 3d, ../media/gameimages/bottle-jump-3d.png, https://game.azgame.io/bottle-jump/
-Bottle Flip 3d, ../media/gameimages/bottle-flip-3d.png, https://play.wgplayground.com/game/5fa116c15ddf2e4894b341fc1e3c1d8c/?r=bottleflip3d.com
-Bouncemasters, ../media/gameimages/bounce_masters.jpg, https://maxwellstevenson.com/Vafor_IT/bouncemasters/
-Bowmasters, ../media/gameimages/bowmasters.png, https://g.igroutka.ru/games/3/igra_boumasters/7/igra-boumasters/
-Crossy Road, ../media/gameimages/Crossy-Road.jpeg, https://crossy-road.gitlab.io/file/
-Flappy Dunk, ../media/gameimages/flappydunk.png, https://flappydunk.com/wp-content/uploads/games/F/flappy-dunk/index.html
-Pou, ../media/gameimages/pou.png, https://ubg98.github.io/Pou/
-Tall Man Run, ../media/gameimages/tallmanrun.webp, https://www.bestgames.com/games/Tall-Man-Run/index.html?bestgames
-Powder Game 2, ../media/gameimages/powder-game.webp, https://dan-ball.jp/en/javagame/dust2/
-Pepsi Skate 3D, ../media/gameimages/pepsi-skate-3d.webp, https://the.deconstructors.co.uk/tam-pepi-skate-3d/
-Free Head Skate, ../media/gameimages/free-head-skate.jpeg, https://www.hoodamath.com/mobile/games/freehead-skate/game.html?nocheckorient=1
-Amaze, ../media/gameimages/amaze.png, https://maxwellstevenson.com/Vafor_IT/amaze/
-Color Block Jam, ../media/gameimages/color-block-jam.jpeg, https://gamedistro.rhenrywarren.workers.dev/rvvASMiM/bea1d886820c494091bf1df4e77b956a/index.html?gd_sdk_referrer_url=https://lupine.red#translate.google.com
-Just Fall Lol, ../media/gameimages/justfall-lol.jpeg, https://just-fall-lol.github.io/file/
-Talking Ben, ../media/gameimages/talkingben.webp, https://turbowarp.org/649123736/embed?autostart=true&fullscreen-background=true
-Under The Red Sky, ../media/gameimages/under-the-red-sky.png, https://st.8games.net/7/8g/igra-parkur-pod-krasnym-nebom/
-Overtide, ../media/gameimages/overtide.jpeg, https://overtide.io/
-Solar Smash, ../media/gameimages/solar-smash.webp, https://noahsamazingtutoringhelp.github.io/Noahs-Calculus-Tutor/games/31.html
-Ragdoll Hit, ../media/gameimages/ragdoll-hit.png, https://ragdollhit.gitlab.io/file/
-Poxel, ../media/gameimages/poxel.jpeg, https://poxel.io/
-Tag, ../media/gameimages/tag.jpg, https://kdata1.com/2024/05/tag/
-Summer Rider 3D, ../media/gameimages/summer-rider-3d.jpg, https://html5.gamedistribution.com/rvvASMiM/3ff5df9f5d0248fd9dcd70e2cc253de5/index.html?timestamp=-62135596800&siteid=88&siteLocale=en&locale=en&channelid=1&gd_sdk_referrer_url=https%3A%2F%2Fwww.gamesgames.com%2Fgame%2Fsummer-rider-3d%23theatermode&countryCode=en&gd_zone_config=eyJwYXJlbnRVUkwiOiJodHRwczovL3d3dy5nYW1lc2dhbWVzLmNvbS9nYW1lL3N1bW1lci1yaWRlci0zZCN0aGVhdGVybW9kZSIsInBhcmVudERvbWFpbiI6ImdhbWVzZ2FtZXMuY29tIiwidG9wRG9tYWluIjoiZ2FtZXNnYW1lcy5jb20iLCJoYXNJbXByZXNzaW9uIjpmYWxzZSwibG9hZGVyRW5hYmxlZCI6dHJ1ZSwiaG9zdCI6Imh0bWw1LmdhbWVkaXN0cmlidXRpb24uY29tIiwidmVyc2lvbiI6IjEuNS4xOCJ9
-SoftWheelieLife, ../media/gameimages/soflo-wheelie-life.png, https://scratch.mit.edu/projects/12310158/embed/
-Front Wars IO, ../media/gameimages/front-wars.webp, https://frontwars.io/
-Hasmob, ../media/gameimages/hazmob.webp, https://html5.gamedistribution.com/rvvASMiM/623baec23d504c83acab0b5250859ba8/index.html?gd_sdk_referrer_url=https%3A%2F%2Fhazmob.io&gd_zone_config=eyJwYXJlbnRVUkwiOiJodHRwczovL2hhem1vYi5pbyIsInBhcmVudERvbWFpbiI6Imhhem1vYi5pbyIsInRvcERvbWFpbiI6Imhhem1vYi5pbyIsImhhc0ltcHJlc3Npb24iOmZhbHNlLCJsb2FkZXJFbmFibGVkIjp0cnVlLCJob3N0IjoiaHRtbDUuZ2FtZWRpc3RyaWJ1dGlvbi5jb20iLCJ2ZXJzaW9uIjoiMS41LjE4In0%253D
-Handless Millionare, ../media/gameimages/handless-millionaire.jpeg, https://pixel-cave.com/games/hm/
-Night City Racing, ../media/gameimages/nightcityracing.webp, https://html5.gamedistribution.com/rvvASMiM/837aa1aafa2442cf81a622b505bff752/index.html?gd_zone_config=eyJwYXJlbnRVUkwiOiJodHRwczovL3d3dy5mcml2LmNtLyIsInBhcmVudERvbWFpbiI6ImZyaXYuY20iLCJ0b3BEb21haW4iOiJmcml2LmNtIiwiaGFzSW1wcmVzc2lvbiI6ZmFsc2UsImxvYWRlckVuYWJsZWQiOnRydWUsImhvc3QiOiJodG1sNS5nYW1lZGlzdHJpYnV0aW9uLmNvbSIsInZlcnNpb24iOiIxLjUuMTgifQ%253D%253D
-Pokemon Green, ../media/gameimages/pokemon-green.jpg, https://script.google.com/macros/s/AKfycbxWYXzXN3TRwxELxgrTkjmE5hyqPMgzdNn6clWSzVcU-m0m9MDdHHb-VP-VDnz06vNe/exec
-Pokemon Red, ../media/gameimages/pokemon-red.jpg, https://picklekid31.github.io/GBA-unblocked-games/launcher.html#pokemonred
-Roof Top Snipers, ../media/gameimages/rooftop-snipers.jpeg, https://rooftop-snipers.github.io/file/
-Roof Top Snipers 2, ../media/gameimages/rooftopsnipers2.png, https://htmlxm.github.io/h6/rooftop-snipers-2/
-Water Rider 3D, ../media/gameimages/Water-rider-3d.webp, https://www.hoodamath.com/mobile/games/water-rider-3d/game.html?nocheckorient=1
-Drift Hunters, ../media/gameimages/drift-hunters.png, https://geometrygames.gitlab.io/drift-hunters/
-I Wanna Be That Guy, ../media/gameimages/i-wanna-be-that-guy.jpg, https://copy.sh/iw/
-67 clicker, ../media/gameimages/67clicker.png, https://2games.io/game/67-clicker/
-Minesweeper, ../media/gameimages/minesweeper.png, https://www.minesweepergoogle.com/gameapp.html
-Krunker, ../media/gameimages/krunker.webp, https://krunker.io/
-Infinite Craft, ../media/gameimages/infinite-craft.webp, https://script.google.com/macros/s/AKfycby6VkmafM4044keDc4OclZ4Saq2a8lth-pAC1XY_7c1_qVsH9IsVKrqbuWH-SJO1puW/exec
-Extreme Car Driving Simulator, ../media/gameimages/extreme-car-driving-simulator.png, https://ubg365.github.io/extreme-car-driving-simulator/play.html
-Wheelie Life, ../media/gameimages/streetwheelie.png, https://1games.io/game/street-wheelie/
-Cheese Chompers 3D, ../media/gameimages/cheesechompers3d.jpeg, https://nealfun.app/game/cheesechompers3d/
-Wacky Flip, ../media/gameimages/wacky-flip.webp, https://game.azgame.io/wacky-flip/
-Diep, ../media/gameimages/diep.jfif, https://diep.io
-Skribbl, ../media/gameimages/skribbl.jfif, https://skribbl.io/
+Crazy Crash 3d, ../media/gameimages/crazy-crash-3d.webp, ../games/crazycrash3d.html
+Cyber Race, ../media/gameimages/cyber-race.png, ../games/cybercarspunkracing.html
+Doblox, ../media/gameimages/doblox.png, ../games/DOBLOX.html
+Monster Trucks, ../media/gameimages/monster-trucks.png, ../games/monstertruck.html
+Re Run, ../media/gameimages/re-run.png, ../games/RE_RUN.html
+School Boy Escape, ../media/gameimages/school-boy-escape.webp, ../games/schoolboyescape.html
+Sky Race 3D, ../media/gameimages/Sky Race 3D.webp, ../games/skyrace3d.html
+Super Mario 64, ../media/gameimages/supermario64.jpeg, ../games/sm64.html
+Zen Word, ../media/gameimages/zen-word.webp, ../games/ZenWord.html
+Zuma, ../media/gameimages/zuma.png, ../games/Zuma.html
 Gladihoppers, ../media/gameimages/gladi.jfif, ../games/gladi.html
+Bad Parenting 1, ../media/gameimages/bad-parenting.jpg, ../games/badparenting.html
+Bouncemasters, ../media/gameimages/bounce_masters.jpg, ../games/Bouncemasters.html
+2048, ../games/2048/meta/apple-touch-icon.png, ../games/2048/index.html
+Hextris, ../games/hextris/images/icons/apple-touch-512.png, ../games/hextris/index.html
+Clumsy Bird, ../games/clumsybird/data/img/touch-icon-iphone.png, ../games/clumsybird/index.html
 `;
 
   // ── TOOLS LIST ────────────────────────────────────────────────────────────
@@ -659,21 +399,20 @@ Gladihoppers, ../media/gameimages/gladi.jfif, ../games/gladi.html
 Blooket, ../media/toolsimages/blooket.png, ../tools/blk2.html
 Cloud Moon, ../media/toolsimages/cloudmoon.png, ../tools/cloudmoon.html
 Unb10ck3r$, ../media/toolsimages/unblocked.png, ../tools/unbl0ck3rs.html
-Chat, ../media/toolsimages/chat.png, https://4texas4.github.io/tools/chat/
-AI, ../media/toolsimages/ai.png, ../tools/ai
-AI Image Generator, ../media/toolsimages/ai-image-generator.jpg, ../tools/ai-image-generator.html
-Soundboard, ../media/toolsimages/soundboard.jpg, ../tools/soundboard.html
+Chat, ../media/toolsimages/chat.png, ../tools/chat/index.html
+AI, ../media/toolsimages/ai.png, ../app/ai.html
+Soundboard, ../media/toolsimages/soundboard.jpg, ../tools/soundboard/index.html
 Code Editor, ../media/toolsimages/codeeditor.png, ../tools/codeeditor.html
 Data URL Maker, ../media/toolsimages/data.png, ../tools/base.html
 Ewasion, ../media/toolsimages/ewasion.png, ../tools/ewasion.html
-Internet Archive, ../media/toolsimages/internet-archive.png, https://archive.org/
+Internet, ../media/toolsimages/internet-archive.png, ../tools/internet.html
 Clock, ../media/toolsimages/clock.png, ../tools/clock.html
 Emulator, ../media/toolsimages/emulator.png, ../tools/emu.html
 Random Website, ../media/toolsimages/button.png, ../tools/random.html
 Chrome, ../media/cloudimages/icon_Chrome.webp, ../app/cloud.html?game=com.android.chrome, cloud
 TikTok, ../media/cloudimages/icon_TikTok.webp, ../app/cloud.html?game=com.zhiliaoapp.musically, cloud
 YouTube, ../media/cloudimages/icon_YouTube.webp, ../app/cloud.html?game=com.google.android.youtube, cloud
-Discord - Talk, Play, Hang Out, ../media/cloudimages/icon_DiscordTalkPlayHangOut.webp, ../app/cloud.html?game=com.discord, cloud
+Discord - Talk Play Hang Out, ../media/cloudimages/icon_DiscordTalkPlayHangOut.webp, ../app/cloud.html?game=com.discord, cloud
 Talkie: Creative AI Community, ../media/cloudimages/icon_TalkieCreativeAICommunity.webp, ../app/cloud.html?game=com.weaver.app.prod, cloud
 Spotify: Music and Podcasts, ../media/cloudimages/icon_SpotifyMusicandPodcasts.webp, ../app/cloud.html?game=com.spotify.music, cloud
 WhatsApp Messenger, ../media/cloudimages/icon_WhatsAppMessenger.webp, ../app/cloud.html?game=com.whatsapp, cloud
@@ -701,6 +440,22 @@ ChatGPT, ../media/cloudimages/icon_ChatGPT.webp, ../app/cloud.html?game=com.open
   const gamesList = parseList(rawGameList);
   const toolsList = parseList(rawToolsList);
 
+  // ── EXTRA GAMES (imported from practice.html / gn-math) ───────────────────
+  const GN_COVER = "https://cdn.jsdelivr.net/gh/freebuisness/covers@main/";
+  const GN_HTML  = "https://cdn.jsdelivr.net/gh/freebuisness/html@main/";
+  const gnGames = [["Bowmasters","0.png","0-fix2.html"],["OvO","1.png","1-fix2.html"],["OvO 2","2.png","2-fix3.html"],["OvO 3 Dimensions","3.png","3-fix3.html"],["Gladihoppers","4.png","4-fix3.html"],["Ice Dodo","5.png","5-fix2.html"],["Block Blast","6.png","6-fix3.html"],["Jetpack Joyride","7.png","7-fix3.html"],["Friday Night Funkin","8.png","8-fix2.html"],["Sprunki","9.png","9-fix2.html"],["Temple Run 2","10.png","10-fix2.html"],["Stickman Hook","11.png","11-fix2.html"],["Attack Hole","13.png","13-fix2.html"],["Bridge Race","14.png","14-fix2.html"],["Color Water Sort 3D","15.png","15-fix2.html"],["Hide N Seek","16.png","16-fix2.html"],["Magic Tiles 3","17.png","17-fix2.html"],["Stacky Dash","18.png","18-fix2.html"],["Supreme Duelist","19.png","19-fix2.html"],["Tall Man Run","20.png","20-fix4.html"],["Turbo Stars","21.png","21-fix2.html"],["Mob Control HTML5","22.png","22-fix2.html"],["Pou","23.png","23-fix2.html"],["Crossy Road","24.png","24-fix2.html"],["Basket Battle","25.png","25-fix2.html"],["Amaze","26.png","26-fix2.html"],["Geometry Dash Lite (REMAKE)","27.png","27-fix2.html"],["Basketball Frvr","28.png","28-fix2.html"],["Bazooka Boy","29.png","29-fix2.html"],["Bottle Jump 3D","30.png","30-fix2.html"],["Color Match","31.png","31-fix2.html"],["Dig Deep","32.png","32-fix2.html"],["Retro Bowl","33.png","33-fix2.html"],["Retro Bowl College","34.png","34-fix2.html"],["Monster Tracks","36.png","36-fix3.html"],["Gobble","37.png","37-fix3.html"],["Five Nights at Freddy's","38.png","38-fix2.html"],["Five Nights at Freddy's 2","39.png","39-fix2.html"],["Five Nights at Freddy's 3","40.png","40-fix2.html"],["Five Nights at Freddy's 4","41.png","41-fix2.html"],["Road of Fury","42.png","42-fix2.html"],["Driven Wild","43.png","43-fix2.html"],["Ragdoll Hit","44.png","44-fix2.html"],["Vex 1","45.png","45-fix2.html"],["Vex 2","46.png","46-fix2.html"],["Vex 3","47.png","47-fix2.html"],["Vex 3 XMAS","48.png","48-fix2.html"],["Vex 4","49.png","49-fix2.html"],["Vex 5","50.png","50-fix2.html"],["Vex 6","51.png","51-fix2.html"],["Vex 7","52.png","52-fix2.html"],["Vex 8","53.png","53-fix2.html"],["Vex Challenges","54.png","54-fix2.html"],["Vex X3M","55.png","55-fix2.html"],["Vex X3M 2","56.png","56-fix2.html"],["1v1.LoL","58.png","58-fix2.html"],["A Dance of Fire and Ice","59.png","59-fix2.html"],["Achievement Unlocked","60.png","60-fix.html"],["Achievement Unlocked 2","61.png","61-fix.html"],["Achievement Unlocked 3","62.png","62-fix.html"],["Angry Birds","63.png","63-fix2.html"],["Backrooms","64.png","64-fix4.html"],["Baldi's Basics","65.png","65-fix2.html"],["Basket Random","66.png","66-fix2.html"],["Big Tower Tiny Square","67.png","67-fix2.html"],["Big NEON Tower Tiny Square","68.png","68-fix2.html"],["Big ICE Tower Tiny Square","69.png","69-fix.html"],["BitLife","70.png","70-fix2.html"],["Bloons TD","71.png","71-fix2.html"],["Bloons TD 2","72.png","72-fix.html"],["Bloons TD 3","73.png","73-fix2.html"],["Bloons TD 4","74.png","74-fix.html"],["Bloons TD 5","75.png","75-fix3.html"],["Bob The Robber 2","76.png","76-fix3.html"],["Boxing Random","77.png","77-fix2.html"],["Burrito Bison: Launcha Libre","78.png","78-fix2.html"],["Cannon Basketball","79.png","79-fix.html"],["Cannon Basketball 2","80.png","80-fix.html"],["Cluster Rush","81.png","81-fix.html"],["Cookie Clicker","82.png","82-a.html"],["Coreball","83.png","83-fix2.html"],["Cubefield","84.png","84-fix.html"],["Cut the Rope","85.png","85-fix2.html"],["Draw Climber","86.png","86-fix3.html"],["Emulator.JS","87.png","87-fix2.html"],["Fireboy and Watergirl 2","88.png","88-fix.html"],["Fireboy and Watergirl 3","89.png","89-fix.html"],["Granny","90.png","90-fix3.html"],["Gunspin","91.png","91-fix2.html"],["Highway Racer 2","92.png","92-fix.html"],["Johnny Trigger","93.png","93-fix2.html"],["Journey Downhill","94.png","94-fix2.html"],["Line Rider","95.png","95-fix.html"],["Moto X3M","96.png","96-fix.html"],["Moto X3M 2","97.png","97-fix2.html"],["Moto X3M 3","98.png","98-fix2.html"],["Moto X3M Spooky","99.png","99-fix.html"],["Moto X3M Winter","100.png","100-fix2.html"],["Ninja vs EvilCorp","101.png","101-fix.html"],["Paper.io 2","102.png","102-fix.html"],["The World's Hardest Game","103.png","103-fix2.html"],["The World's Hardest Game 3","104.png","104-fix2.html"],["The World's Hardest Game 4","105.png","105-fix.html"],["This Is The Only Level","106.png","106-fix.html"],["This Is The Only Level 2","107.png","107-fix2.html"],["Tiny Fishing","108.png","108-fix2.html"],["Tomb Of The Mask","109.png","109-fix.html"],["Toss The Turtle","110.png","110-fix2.html"],["Tube Jumpers","111.png","111-fix2.html"],["Wordle","112.png","112-fix3.html"],["Ruffle","113.png","113-fix.html"],["2048","114.png","114-fix2.html"],["8 Ball Pool","115.png","115-fix.html"],["Offroad Mountain Bike","116.png","116-fix.html"],["Space Waves","117.png","117-fix2.html"],["Solar Smash","118.png","118-fix2.html"],["Snow Rider 3D","119.png","119-fix2.html"],["Fortzone Battle Royale","120.png","120-fix2.html"],["Brawl Guys.io","121.png","121-fix.html"],["Survival Race","122.png","122-fix2.html"],["Poly Track","123.png","123-fix2.html"],["Moto X3M Pool Party","124.png","124-fix.html"],["Granny 2","125.png","125-fix2.html"],["Fashion Battle","127.png","127-fix2.html"],["Slice it All","128.png","128-fix2.html"],["Flappy Bird","129.png","129-fix.html"],["osu!","130.png","130-fix2.html"],["8 Ball Classic","146.png","146-fix2.html"],["Angry Birds Showdown","147.png","147-fix2.html"],["Archery World Tour","148.png","148-fix2.html"],["Ball Blast","149.png","149-fix2.html"],["Cannon Balls 3D","150.png","150-fix2.html"],["Chess Classic","151.png","151-fix2.html"],["Draw the Line","152.png","152-fix2.html"],["Flappy Dunk","153.png","153-fix2.html"],["Fork n Sausage","154.png","154-fix2.html"],["Guess Their Answer","155.png","155-fix2.html"],["Harvest.io","156.png","156-fix2.html"],["Hill Climb Racing Lite","157.png","157-fix2.html"],["Pac-Man Superfast","158.png","158-fix2.html"],["Parking Rush","159.png","159-fix2.html"],["Race Master 3D","160.png","160-fix2.html"],["State.io","161.png","161-fix2.html"],["Tower Crash 3D","162.png","162-fix2.html"],["Trivia Crack","163.png","163-fix2.html"],["Crazy Cattle 3D","164.png","164-fix3.html"],["Cheese Chompers 3D","165.png","165-fix2.html"],["Bad Parenting 1","166.png","166-fix2.html"],["Blade Ball","167.png","167-fix.html"],["Blocky Snakes","168.png","168-fix2.html"],["Bloxorz","169.png","169-fix.html"],["Big Tower Tiny Square 2","170.png","170-fix2.html"],["Candy Crush","171.png","171-fix.html"],["Melon Playground","172.png","172-fix2.html"],["Drift Hunters","173.png","173-fix2.html"],["World Box","174.png","174-fix.html"],["Run 1","175.png","175-fix.html"],["Run 2","176.png","176-fix.html"],["Run 3","177.png","177-fix.html"],["Swords and Souls","178.png","178-fix.html"],["Soundboard","179.png","179-a3.html"],["n-gon","180.png","180-fix2.html"],["Minecraft 1.8.8","181.png","181-fix.html"],["Minecraft 1.12.2","182.png","182-f.html"],["Minecraft 1.21.4","183.png","183.html"],["Five Nights at Freddy's: Sister Location","185.png","185-fix2.html"],["Ragdoll Archers","186.png","186-fix.html"],["Papers, Please","187.png","187-fix.html"],["Scrap Metal 3","188.png","188-fix2.html"],["Five Nights at Freddy's: World","190.png","190-fix2.html"],["Five Nights at Freddy's: Pizza Simulator","191.png","191-fix2.html"],["Five Nights at Freddy's: Ultimate Custom Night","192.png","192-fix2.html"],["Do NOT Take This Cat Home","193.png","193-fix2.html"],["People Playground","194-m.png","194-fix2.html"],["R.E.P.O","195.png","195-fix2.html"],["ULTRAKILL","196.png","196-fix2.html"],["Elastic Man","197.png","197-fix.html"],["Slope","198.png","198-fix2.html"],["Time Shooter 1","199.png","199-fix.html"],["Time Shooter 2","200.png","200-fix.html"],["Time Shooter 3: SWAT","201.png","201-fix2.html"],["Carrom Clash","202.png","202-fix2.html"],["DOOM","203.png","203-fix2.html"],["Five Nights at Winston's","204.png","204-fix2.html"],["Buckshot Roulette","205.png","205-fix2.html"],["Tunnel Rush","206.png","206-fix2.html"],["Snowbattle.io","207.png","207-fix3.html"],["Rolly Vortex","208.png","208-fix2.html"],["Draw the Hill","209.png","209-fix3.html"],["Dragon vs Bricks","210.png","210-fix2.html"],["Death Run 3D","211.png","211-fix3.html"],["Cut the Rope","212.png","212-fix2.html"],["Cut the Rope: Time Travel","213.png","213-fix2.html"],["Cut the Rope: Holiday Gift","214.png","214-fix2.html"],["Bendy and the Ink Machine","215.png","215-fix2.html"],["That's Not My Neighbor","216.png","216-fix2.html"],["Hotline Miami","217.png","217-fix2.html"],["Papa's Bakeria","218.png","218-fix.html"],["Papa's Burgeria","219.png","219-fix2.html"],["Papa's Cheeseria","220.png","220-fix2.html"],["Papa's Cupcakeria","221.png","221-fix2.html"],["Papa's Donuteria","222.png","222-fix.html"],["Papa's Freezeria","223.png","223-fix.html"],["Papa's Hot Doggeria","224.png","224-fix2.html"],["Papa's Pancakeria","225.png","225-fix2.html"],["Papa's Pastaria","226.png","226-fix2.html"],["Papa's Pizeria","227.png","227-fix.html"],["Papa's Scooperia","228.png","228-fix2.html"],["Papa's Sushiria","229.png","229-fix2.html"],["Papa's Taco Mia","230.png","230-fix2.html"],["Papa's Wingeria","231.png","231-fix2.html"],["Plants vs Zombies","232.png","232-fix2.html"],["Superhot","233.png","233-fix.html"],["Duck Life","234.png","234-fix2.html"],["Duck Life 2","235.png","235-fix2.html"],["Duck Life 3","236.png","236-fix2.html"],["Duck Life 4","237.png","237-fix2.html"],["Duck Life 5","238.png","238-fix.html"],["Red Ball","239.png","239-fix2.html"],["Red Ball 2","240.png","240-fix2.html"],["Red Ball 3","241.png","241-fix.html"],["Red Ball 4","242.png","242-fix2.html"],["Red Ball 4 Vol. 2","243.png","243-fix.html"],["Red Ball 4 Vol. 3","244.png","244-fix.html"],["Wheely","245.png","245-fix.html"],["Wheely 2","246.png","246-fix.html"],["Wheely 3","247.png","247-fix.html"],["Wheely 4","248.png","248-fix.html"],["Wheely 5","249.png","249-fix.html"],["Wheely 6","250.png","250-fix.html"],["Wheely 7","251.png","251-fix.html"],["Wheely 8","252.png","252-fix.html"],["Chat Bot AI (A.I GPT)","253.png","253-update2.html"],["Crazy Chicken 3D","255.png","255-fix2.html"],["Crazy Kitty 3D","256.png","256-fix.html"],["Google Baseball","257.png","257-fix2.html"],["A Bite at Freddy's","258.png","258-fix.html"],["Class of '09","259.png","259-fix2.html"],["RE:RUN","260.png","260-fix.html"],["Fruit Ninja","261.png","261-fix.html"],["Half Life","262.png","262-fix.html"],["Quake III Arena","263.png","263-fix3.html"],["Escape Road","264.png","264-fix.html"],["Escape Road 2","265.png","265-fix4.html"],["Speed Stars","266.png","266-fix2.html"],["Pizza Tower","267.png","267-fix2.html"],["Bacon May Die","268.png","268-fix2.html"],["Bad Ice Cream","269.png","269-fix2.html"],["Bad Ice Cream 2","270.png","270-fix2.html"],["Bad Ice Cream 3","271.png","271-fix2.html"],["Basketball Stars","272.png","272-ff.html"],["BlockPost","273.png","273-fix.html"],["CircloO","274.png","274-fix2.html"],["CircloO 2","275.png","275-fix.html"],["Drift Boss","276.png","276-fix2.html"],["Evil Glitch","277.png","277-fix2.html"],["Madalin Stunt Cars 2","278.png","278-fix.html"],["Madalin Stunt Cars 3","279.png","279-fix.html"],["Papery Planes","280.png","280-fix.html"],["Pixel Gun Survival","281.png","281-fix.html"],["Protektor","282.png","282-fix2.html"],["Rooftop Snipers","283.png","283-fix2.html"],["War The Knights","284.png","284-fix2.html"],["Basket Bros","285.png","285-fix2.html"],["Endoparasitic","286.png","286-fix.html"],["Riddle School","287.png","287-fix2.html"],["Riddle School 2","288.png","288-fix2.html"],["Riddle School 3","289.png","289-fix2.html"],["Riddle School 4","290.png","290-fix2.html"],["Riddle School 5","291.png","291-fix2.html"],["Riddle Transfer","292.png","292-fix2.html"],["Riddle Transfer 2","293.png","293-fix2.html"],["Idle Dice","294.png","294-fix.html"],["12 Mini Battles","295.png","295-fix.html"],["Minecraft 1.5.2","297.png","297-f.html"],["Minecraft Alpha 1.2.6","298.png","298-fix.html"],["Minecraft Beta 1.3","299.png","299-fix.html"],["Minecraft Beta 1.7.3","300.png","300-fix.html"],["Minecraft Indev","301.png","301-fix.html"],["Little Runmo","302.png","302-fix.html"],["Territorial.io","303.png","303-fix2.html"],["Alien Hominid","304.png","304-fix.html"],["Tanuki Sunset","305.png","305-fix2.html"],["Shipo.io","306.png","306-fix.html"],["Rainbow Obby","307.png","307-fix.html"],["Nazi Zombies: Portable","308.png","308-fix.html"],["Sandboxels","309.png","309-fix.html"],["Dreadhead Parkour","310.png","310-fix.html"],["Sandtris","311.png","311-fix.html"],["BlackJack","312.png","312-fix.html"],["Minesweeper Mania","313.png","313-fix.html"],["Super Mario 63","314.png","314-fix2.html"],["Jelly Mario","315.png","315-fix.html"],["Angry Birds Chrome","316.png","316-fix.html"],["sandspiel","317.png","317-fix.html"],["Side Effects","318.png","318-fix.html"],["Build a Queen","319.png","319-fix2.html"],["3D Bowling","320.png","320-fix2.html"],["Room Sort","321.png","321-fix2.html"],["Sushi Roll","322.png","322-fix2.html"],["Find the Alien","323.png","323-fix2.html"],["Maze Speedrun","324.png","324-fix2.html"],["Kitchen Bazar","325.png","325-fix2.html"],["Pokey Ball","326.png","326-fix2.html"],["Slime.io","327.png","327-fix.html"],["Om Nom Run","328.png","328-fix2.html"],["TileTopia","329.png","329-fix2.html"],["BitPlanes","330.png","330-fix2.html"],["Crazy Cars","331.png","331-fix.html"],["Fancy Pants Adventure","333.png","333-fix2.html"],["Fancy Pants Adventure 2","334.png","334-fix.html"],["Fancy Pants Adventure 3","335.png","335-fix.html"],["Fancy Pants Adventure 4 Part 1","336.png","336-fix2.html"],["Fancy Pants Adventure 4 Part 2","337.png","337-fix.html"],["Getaway Shootout","338.png","338-fix2.html"],["House of Hazards","339.png","339-fix2.html"],["Learn to Fly","340.png","340-fix.html"],["Learn to Fly 2","341.png","341-fix2.html"],["Learn to Fly 3","342.png","342-fix.html"],["Learn to Fly Idle","343.png","343-fix.html"],["Raft Wars","344.png","344-fix2.html"],["Raft Wars 2","345.png","345-fix.html"],["Sort the Court","346.png","346-fix.html"],["SpiderDoll","347.png","347-fix.html"],["They Are Coming","348.png","348-fix2.html"],["Spiral Roll","349.png","349-fix.html"],["Binding of Issac: Wrath of the Lamb","350.png","350-fix.html"],["Happy Sheepies","351.png","351-fix.html"],["DON'T YOU LECTURE ME","352.png","352-fix.html"],["Blumgi Rocket","353.png","353-fix2.html"],["Adventure Capatalist","354.png","354-fix2.html"],["Dadish 2","355.png","355-fix.html"],["Dadish 3","356.png","356-fix.html"],["Dadish","357.png","357-fix.html"],["Dadish 3D","358.png","358-fix.html"],["Daily Dadish","359.png","359-fix.html"],["EvoWars.io","360.png","360-fix.html"],["Google Feud","361.png","361-fix.html"],["Idle Breakout","362.png","362-fix.html"],["Idle Lumber Inc","363.png","363-fix.html"],["Idle Mining Empire","364.png","364-fix.html"],["JustFall.lol","365.png","365-fix.html"],["Merge Harvest","366.png","366-fix.html"],["Parking Fury 3D","367.png","367-fix2.html"],["Slope 2","368.png","368-fix.html"],["Slowroads","369.png","369-fix.html"],["Smash Karts","370.png","370-fix2.html"],["Stickman Fight Ragdoll","371.png","371-fix2.html"],["Stickman Boost","372.png","372-fix.html"],["Stickman Climb","373.png","373-fix.html"],["Stickman Golf","374.png","374-fix2.html"],["2048 Merge Run","375.png","375-fix2.html"],["Build a Big Army","376.png","376-fix.html"],["Build a Plane","377.png","377-fix.html"],["Camouflage and Sniper","378.png","378-fix.html"],["Car Survival 3D","379.png","379-fix.html"],["City Defense","380.png","380-fix.html"],["Clothing Shop 3D","381.png","381-fix2.html"],["Cool Cars Run 3D","382.png","382-fix.html"],["Crush Cars 3D","383.png","383-fix.html"],["Destiny Run 3D","384.png","384-fix.html"],["Destroy The Car 3D","385.png","385-fix2.html"],["Diamond Seeker","386.png","386-fix.html"],["Draw Joust","387.png","387-fix2.html"],["Evolving Bombs 3D","388.png","388-fix2.html"],["Fire and Frost Master","389.png","389-fix2.html"],["Fitness Empire","390.png","390-fix2.html"],["Flick Goal","391.png","391-fix.html"],["Flip Master","392.png","392-fix.html"],["Giant Wanted","393.png","393-fix.html"],["Gun Clone","394.png","394-fix.html"],["Gun Runner","395.png","395-fix2.html"],["Kaji Run","396.png","396-fix2.html"],["Make a SuperBoat","397.png","397-fix.html"],["Makeover Run","398.png","398-fix.html"],["Mega Car Jumps","399.png","399-fix.html"],["Money Rush","400.png","400-fix3.html"],["Monster Box 3D","401.png","401-fix.html"],["Office Fight","402.png","402-fix2.html"],["Robot Invasion","403.png","403-fix.html"],["Seat Jam 3D","404.png","404-fix.html"],["Shooting Master","405.png","405-fix.html"],["Supermarket 3D","406.png","406-fix2.html"],["Survive to Victory","407.png","407-fix2.html"],["Telekinesis Attack","408.png","408-fix2.html"],["Telekinesis Car","409.png","409-fix.html"],["Telekinesis Drive","410.png","410-fix.html"],["Telekinesis","411.png","411-fix.html"],["Tug of War with Cars","413.png","413-fix.html"],["Twerk Race 3D","414.png","414-fix.html"],["Twisted Rope 3D","415.png","415-fix.html"],["Wall Crawler","416.png","416-fix2.html"],["War Regions","417.png","417-fix.html"],["Weapon Craft Run","418.png","418-fix.html"],["Weapon Upgrade Rush","419.png","419-fix2.html"],["Weapon Scale","420.png","420-fix.html"],["Rich Run 3D","421.png","421-fix2.html"],["High Heels","422.png","422-fix2.html"],["WebFishing","423.png","423-fix2.html"],["Andy's Apple Farm","426.png","426-fix2.html"],["OMORI","427.png","427-fix2.html"],["Five Nights at Freddy's 4: Halloween","428.png","428-fix2.html"],["Code Editor","429.png","429-ff.html"],["10 Minutes Till Dawn","430.png","430-fix2.html"],["99 Balls","431.png","431-fix2.html"],["Abandoned","432.png","432-fix.html"],["Yume Nikki","433.png","433-fix2.html"],["God's Flesh","434.png","434-fix.html"],["A Small World Cup","435.png","435-fix.html"],["Awesome Tanks","436.png","436-fix.html"],["Bouncemasters","437.png","437-fix2.html"],["Awesome Tanks 2","438.png","438-fix.html"],["Bank Robbery 2","439.png","439-fix.html"],["Celeste PICO","440.png","440-fix.html"],["Kitty Toy","441.png","441-fix.html"],["Infinimoes","442.png","442-fix.html"],["Adventure Drivers","443.png","443-fix2.html"],["Ages of Conflict","444.png","444-fix.html"],["Kindergarten","445.png","445-fix2.html"],["Kindergarten 2","446.png","446-fix2.html"],["Nijika's Ahoge","447.png","447-fix2.html"],["Aquapark.io","448.png","448-fix2.html"],["City Smash","449.png","449-fix2.html"],["Amanda the Adventurer","450.png","450-fix2.html"],["Slender: The 8 Pages","451.png","451-fix2.html"],["Station 141","452.png","452-fix.html"],["Station Saturn","453.png","453-fix2.html"],["BLOODMONEY!","454.png","454-fix2.html"],["BERGENTRUCK 201x","455.png","455-fix2.html"],["Undertale Yellow","456.png","456-fix2.html"],["Raft","457.png","457-fix2.html"],["The Deadseat","458.png","458-fix2.html"],["The Man In The Window","459.png","459-fix2.html"],["Fears to Fathom: Home Alone","460.png","460-fix2.html"],["Slither.io","461.png","461-fix.html"],["DEAD PLATE","462.png","462-fix2.html"],["Lacey's Flash Games","463.png","463-fix2.html"],["Choppy Orc","464.png","464-fix.html"],["Cuphead","465.png","465-fix2.html"],["Baldi's Basics Classic Remastered","466.png","466-fix2.html"],["Baldi's Basics Plus","467.png","467-fix2.html"],["Hollow Knight","468.png","468-fix2.html"],["sandstone","469.png","469-fix.html"],["Doodle Jump","470.png","470-fix.html"],["Madness Combat: Project Nexus (classic)","471.png","471-fix.html"],["Bad Time Simulator","472.png","472-fix2.html"],["Spacebar Clicker","473.png","473-fix.html"],["Friday Night Funkin': V.S. Whitty","474.png","474-fix.html"],["Friday Night Funkin': B-Sides","475.png","475-fix.html"],["Friday Night Funkin': Vs. Hex","476.png","476-fix.html"],["Friday Night Funkin': Vs. Hatsune Miku","477.png","477-fix.html"],["Friday Night Funkin': Neo","478.png","478-fix.html"],["Steal A Brainrot","479.png","479-fix.html"],["Friday Night Funkin': Sarvente's Mid-Fight Masses","480.png","480-fix.html"],["Friday Night Funkin': vs. Tricky","481.png","481-fix.html"],["Human Expenditure Program","482.png","482-fix2.html"],["Friday Night Funkin': Hit Single Real","483.png","483-fix.html"],["Friday Night Funkin': Creepypasta JP","484.png","484-fix.html"],["Friday Night Funkin': vs. Garcello","485.png","485-fix.html"],["Friday Night Funkin': Sonic Legacy","486.png","486-fix.html"],["Friday Night Funkin': vs. QT","487.png","487-fix.html"],["Friday Night Funkin': Mistful Crimson Morning Reboot","488.png","488-fix.html"],["Friday Night Funkin': Indie Cross","489.png","489-fix.html"],["Rooftop Snipers 2","490.png","490-fix.html"],["I woke up next to you again.","491.png","491-fix.html"],["UNDERWHEELS","492.png","492-fix.html"],["RigBMX","493.png","493-fix.html"],["RigBMX 2","494.png","494-fix.html"],["groon groon, babey!","495.png","495-fix.html"],["Friday Night Funkin': Jeffy's Endless Aethos","496.png","496-fix.html"],["Friday Night Funkin': vs. BOPCITY","497.png","497-fix.html"],["Friday Night Funkin': 17 Bucks: Floor 1","498.png","498-fix.html"],["Friday Night Funkin': FIRE IN THE HOLE: Lobotomy Dash Funkin'","499.png","499-fix.html"],["Friday Night Funkin': TWIDDLEFINGER","500.png","500-fix.html"],["Kindergarten 3","501.png","501-fix.html"],["Stick With It","502.png","502-fix2.html"],["Five Nights at Candy's","503.png","503-fix.html"],["Five Nights at Candy's 2","504.png","504-fix.html"],["Pokemon Red","505.png","505-fix2.html"],["Pokemon Emerald","506.png","506-fix2.html"],["The Impossible Quiz","507.png","507-fix2.html"],["Super Mario Bros","508.png","508-fix2.html"],["Friday Night Funkin’ Soft","509.png","509-fix.html"],["Tomodachi Collection","510.png","510-fix2.html"],["Doge Miner","511.png","511-fix.html"],["Final Earth 2","512.png","512-fix.html"],["Swordfight!!","513.png","513-fix2.html"],["PortaBoy+","514.png","514-fix2.html"],["PacMan (Horror)","515.png","515-fix2.html"],["Oshi Oshi Punch!","516.png","516-fix2.html"],["Nubby's Number Factory","517.png","517-fix2.html"],["Touhou: Luminous Strike","518.png","518-fix2.html"],["Generic Fighter Maybe","519.png","519-fix2.html"],["Dan The Man","520.png","520-fix4.html"],["Bust a Loop","521.png","521-fix2.html"],["Bad Monday Simulator","522.png","522-fix2.html"],["Touhou Mother","523.png","523-fix2.html"],["Parappa The Rapper","524.png","524-fix2.html"],["Friday Night Funkin': Darkness Takeover","525.png","525-fix.html"],["SpongeBob SquarePants: Land Ho!","526.png","526-fix.html"],["SpongeBob SquarePants: SpongeBob Run","527.png","527-fix.html"],["SpongeBob SquarePants: Squidward's Sizzlin' Scare","528.png","528-fix.html"],["SpongeBob SquarePants: Sandy's Sponge Stacker","529.png","529-fix.html"],["SpongeBob SquarePants: Tasty Pastry Party","530.png","530-fix.html"],["SpongeBob SquarePants: The Kah-Ray-Tay Squid","531.png","531-fix.html"],["SpongeBob SquarePants: WereSquirrel","532.png","532-fix.html"],["SpongeBob SquarePants: Krabby Katch","533.png","533-fix.html"],["Teen Titans GO!: Jump Jousts","534.png","534-fix.html"],["Teen Titans GO!: Jump Jousts 2","535.png","535-fix.html"],["Cat Connection","536.png","536-fix.html"],["Cat Gunner: Super Zombie Shoot","537.png","537-fix.html"],["Love Letters","538.png","538-fix.html"],["Chiikawa Puzzle","539.png","539-fix.html"],["myTeardrop","540.png","540-fix.html"],["Friday Night Funkin': Pibby: Apocalypse","541.png","541-fix.html"],["Karlson","542.png","542-fix2.html"],["Jelly Drift","543.png","543-fix2.html"],["Plinko","544.png","544-fix.html"],["Clash Of Vikings","545.png","545-fix.html"],["Recoil","546.png","546-fix.html"],["Baseball Bros","547.png","547-fix.html"],["Football Bros","548.png","548-fix.html"],["Sonic the Hedgehog 2: Community's Cut","549.png","549-fix.html"],["Sonic the Hedgehog 3: Angel Island Remastered","550.png","550-fix.html"],["Hypper Sandbox","551.png","551-fix.html"],["Aviamasters","552.png","552-fix2.html"],["Rolling Sky","553.png","553-fix2.html"],["Yandere Simulator","554.png","554-fix2.html"],["Friday Night Funkin VS. KAPI","555.png","555-fix.html"],["Friday Night Funkin VS. Sky","556.png","556-fix.html"],["Getting Over It with Bennett Foddy","557.png","557-fix2.html"],["Friday Night Funkin Vs. Cyber Sensation","558.png","558-fix.html"],["Friday Night Funkin vs Shaggy","559.png","559-fix.html"],["Deltatraveler","560.png","560-fix2.html"],["BitGun.io","561.png","561-fix2.html"],["Boom Slingers: Reboom","562.png","562-fix2.html"],["CG FC 25","563.png","563-fix2.html"],["Count Masters: Stickman Games","564.png","564-fix2.html"],["Dalgona Candy Honeycomb Cookie","565.png","565-fix2.html"],["Highway Racer","567.png","567-fix2.html"],["Highway Racer 2 REMASTERED","568.png","568-fix2.html"],["Hula Hoop Race","569.png","569-fix2.html"],["Jelly Restaurant","570.png","570-fix2.html"],["Layers Roll","571.png","571-fix2.html"],["Lazy Jumper","572.png","572-fix2.html"],["Man Runner 2048","573.png","573-fix2.html"],["Pottery Master","574.png","574-fix2.html"],["Shovel 3D","575.png","575-fix2.html"],["Sky Riders","576.png","576-fix2.html"],["Steal Brainrot Online","577.png","577-fix2.html"],["Stickman and Guns","578.png","578-fix2.html"],["Super Star Car","579.png","579-fix2.html"],["Traffic Rider","580.png","580-fix2.html"],["BuildNow.gg","581.png","581-fix2.html"],["Friday Night Funkin': Mario's Madness","582.png","582-fix.html"],["Friday Night Funkin' vs Hypno Lullaby","583.png","583-fix.html"],["Stone Grass Mowing Simulator","584-a.png","584-fix.html"],["Fallout","585.png","585-fix.html"],["The Oregon Trail","586.png","586-fix.html"],["Newgrounds Rumble","587.png","587-fix2.html"],["Super Mario 64","588.png","588-fix.html"],["Sonic CD","589.png","589-fix3.html"],["Sonic Mania","590.png","590-fix3.html"],["Slime Rancher","591.png","591-fix2.html"],["Pac Man World","592.png","592-fix3.html"],["Pac Man World 2","593.png","593-fix2.html"],["Waterworks!","594.png","594-fix2.html"],["Shapez.io","595.png","595-fix2.html"],["[!] COMMENTS","596-uu.png","596-fix2.html"],["Plants vs. Zombies 2 Gardenless","597.png","597-fix2.html"],["Sonic.EXE","598.png","598-fix2.html"],["Metal Gear Solid","599.png","599-fix3.html"],["FNF Vs. Hypno's Lullaby v2","600.png","600-fix.html"],["FNF Vs. Sonic.EXE 3.0/4.0","601.png","601-fix.html"],["Doom 2","602.png","602-fix.html"],["Growden.io","603.png","603-fix2.html"],["Minesweeper Plus","604.png","604-fix2.html"],["Schoolboy Runaway","605.png","605-fix2.html"],["Sonic.EXE (ORIGINAL)","606.png","606-fix2.html"],["Tattletail","607.png","607-fix2.html"],["Friday Night Funkin VS Impostor v4","608.png","608-fix.html"],["Friday Night Funkin vs Sunday Remastered HD","609.png","609-fix2.html"],["Friday Night Funkin vs Carol V2","610.png","610-fix.html"],["The Legend of Zelda Ocarina of Time","611.png","611-fix2.html"],["The Legend of Zelda Majora's Mask","612.png","612-fix2.html"],["Friday Night Funkin' Drop and Roll, but Playable","613.png","613-fix.html"],["Toy Rider","614.png","614-fix.html"],["Friday Night Funkin Vs. Dave and Bambi v3","615.png","615.html-a"],["Friday Night Funkin’ Wednesday's Infidelity","616.png","616-fix.html"],["Postal","617.png","617-fix2.html"],["FNF vs Bob v2.0 (Bob’s Onslaught)","618.png","618-fix.html"],["Friday Night Funkin': Rev-Mixed","619.png","619-fix.html"],["Three Goblets","620.png","620-fix2.html"],["Friday Night Funkin': Gumballs","621.png","621-fix.html"],["Oneshot (LEGACY)","622.png","622-fix.html"],["Celeste","623.png","623-fix2.html"],["Happy Wheels","624.png","624-fix.html"],["Get Yoked","625.png","625-fix.html"],["Doom 3","626.png","626-fix2.html"],["Tag","627.png","627-fix3.html"],["Pizza Tower: Scoutdigo","628.png","628-fix2.html"],["Off","629.png","629-fix.html"],["Space Funeral","630.png","630-fix.html"],["Endroll","631.png","631-fix2.html"],["Cave Story","632.png","632-fix2.html"],["Friday Night Funkin': VS. Impostor: Alternated","633.png","633-fix.html"],["Friday Night Funkin': Chaos Nightmare - Sonic Vs. Fleetway","634.png","634-fix.html"],["Spelunky Classic HD","635.png","635-fix.html"],["Friday Night Funkin' D-Sides","636.png","636-fix.html"],["BFDIA 5b","637.png","637-fix3.html"],["BFDIA 5b: 5*30","638.gif","638-fix2.html"],["Friday Night Funkin' VS Impostor B-Sides","639.png","639-fix.html"],["Mutilate a Doll 2","640.png","640-fix.html"],["Godzilla Daikaiju Battle Royale","641.png","641-fix.html"],["Friday Night Funkin' Sunday Night Suicide: Rookies Edition","642.png","642-fix.html"],["Rio Rex","643.png","643-fix.html"],["Friday Night Funkin vs Nonsense","644.png","644-fix.html"],["Arthur's Nightmare","645.png","645-fix2.html"],["Buster Jam","646.png","646-fix2.html"],["Super Smash Flash","647.png","647-fix2.html"],["Mindwave","648.png","648-fix2.html"],["Look Outside","649.png","649-fix.html"],["Milk Inside a Bag of Milk Inside a Bag of Milk","650.png","650-fix2.html"],["Milk Outside A Bag Of Milk Outside A Bag Of Milk","651.png","651-fix.html"],["1 Date Danger","653.png","653-fix2.html"],["Final Fantasy VII","654.png","654-fix3.html"],["Goblin Goopmaxxing","655.png","655-fix.html"],["Rogue Sergeant The Final Operation","656.png","656-fix.html"],["Friday Night Funkin vs Undertale","657.png","657-fix.html"],["Midnight Shift","658.png","658-fix.html"],["Orange Roulette","659.png","659-fix.html"],["Please Dont Touch Anything","660.png","660-fix.html"],["Royal Towers: Medieval TD","661.png","661-fix2.html"],["Going Balls","662.png","662-fix2.html"],["3D Bolt Master","663.png","663-fix2.html"],["Tall.io","664.png","664-fix2.html"],["Match Triple 3D","665.png","665-fix2.html"],["Stick War: Legacy","666.png","666-fix2.html"],["In Stars and Time","667.png","667-fix2.html"],["Gorilla Tag","668.png","668-fix3.html"],["Terraria","669.png","669-fix.html"],["Raldi's Crackhouse","670.png","670-fix.html"],["We Become What We Behold","671.png","671-fix2.html"],["A Difficult Game About Climbing","672.png","672-fix2.html"],["Hobo 1","673.png","673-fix.html"],["Hobo 2","674.png","674-fix.html"],["Hobo 3","675.png","675-fix.html"],["Hobo 4","676.png","676-fix.html"],["Hobo 5","677.png","677-fix.html"],["Hobo 6","678.png","678-fix.html"],["Hobo 7","679.png","679-fix.html"],["Kirby Super Star Ultra","680.png","680-fix3.html"],["Cooking Mama","681.png","681-fix2.html"],["Cooking Mama 2","682.png","682-fix2.html"],["Cooking Mama 3","683.png","683-fix2.html"],["Kirby Squeak Squad","684.png","684-fix3.html"],["FIFA 11","685.png","685-fix2.html"],["FIFA 10","686.png","686-fix2.html"],["Pico's School (1999)","687.png","687-fix.html"],["Peggle","688.png","688-fix.html"],["Meatboy","689.png","689-fix.html"],["Friday Night Funkin': AKAGE","690.png","690-fix.html"],["Friday Night Funkin': Heartbreak Havoc [Vs. Sky: REDUX]","691.png","691-fix.html"],["Kirby ~ Soft & Wet","692.png","692-fix.html"],["Half Life: Opposing Force","693.png","693-fix.html"],["Pokemon Firered","694.png","694-fix2.html"],["Duck Life 8","695.png","695-fix.html"],["Pokemon HeartGold","696.png","696-fix3.html"],["Bank Robbery","697.png","697-fix2.html"],["Bank Robbery 3","698.png","698-fix2.html"],["Stickman Destruction","699.png","699-fix.html"],["FNF vs Pibby Corrupted","700.png","700-fix.html"],["Real Flight Simulator","701.png","701-fix.html"],["JavascriptPS1","702.png","702-fix.html"],["VS Rewrite: ROUND 2","703.png","703-fix.html"],["Five Nights at Freddy's: World Refreshed","704.png","704-fix2.html"],["Iron Lung","705.png","705-fix2.html"],["Fear & Hunger","706.png","706-fix2.html"],["Traffic Racer","707.png","707-fix2.html"],["Needy Streamer Overload","708.png","708-fix2.html"],["Survivor.io","709.png","709-fix2.html"],["Five Nights at Epstein's","710.png","710-fix2.html"],["Antonblast","711.png","711-fix.html"],["Jumbo Mario","712.png","712-fix2.html"],["Silent Hill","713.png","713-fix2.html"],["Friday Night Funkin vs Tabi","714.png","714-fix.html"],["Friday Night Funkin vs Zardy","715.png","715-fix.html"],["Clover Pit","716.png","716-fix3.html"],["Peaks of Yore","717.png","717-fix3.html"],["Untitled Goose Game","718.png","718-fix.html"],["A Game About Feeding A Black Hole","719.png","719-fix2.html"],["Roulette Hero","720.png","720-fix.html"],["Shift at Midnight","721.png","721-fix.html"],["Fused 240","722.png","722-fix2.html"],["Brotato","723.png","723-fix.html"],["Endoparasitic 2","724.png","724-fix.html"],["ShredSauce","725.png","725-fix2.html"],["Breath of the Wild NDS","726.png","726-fix2.html"],["Dimension Incident","727.png","727-fix.html"],["Fear Assessment","728.png","728-fix.html"],["game inside a game inside a game inside a game inside a game inside a game","729.png","729-fix.html"],["Cell Machine","730.png","730-fix2.html"],["Undertale: Last Breath","731.png","731-fix.html"],["64 in 1 NES","732.png","732-fix.html"],["Tetris","733.png","733-fix2.html"],["Christmas Massacre","734.png","734-fix.html"],["Famidash","735.png","735-fix2.html"],["Super Mario Bros. Remastered","736.png","736-fix.html"],["Saihate Station (さいはて駅)","737.png","737-fix.html"],["Dumb Ways to Die","738.png","738-fix3.html"],["Soccer Random","739.png","739-fix2.html"],["Bart Blast","740.png","740-fix2.html"],["Resident Evil","741.png","741-fix3.html"],["Resident Evil 2","742.png","742-fix2.html"],["Power Hover","743.png","743-fix.html"],["Escape Road City 2","744.png","744-fix2.html"],["Tetris","745.png","745-fix2.html"],["Fundamental Paper Novel","746.png","746-fix.html"],["Worst Time Simulator","747.png","747-fix.html"],["Undertale Last Breath PHASE THREE","748.png","748-fix.html"],["Super Monkey Ball 1&2","749.png","749-fix.html"],["Five Nights at Last Breath","750.png","750-fix2.html"],["Jeffrey Epstein Basics In Education And Kidnapping","751.png","751-fix.html"],["Bad Piggies","752.png","752-fix.html"],["Breaklock","753.png","753-fix.html"],["Minecraft Pocket Edition","754.png","754-fix2.html"],["Brawl Simulator 3D","755.png","755-fix2.html"],["Witch's Heart","756.png","756-fix2.html"],["Ultrapool","757.png","757-fix2.html"],["CaseOh's Basics in Eating and Fast Food","758.png","758-fix2.html"],["Dice a Million","759.png","759-fix.html"],["Overburden","760.png","760-fix2.html"],["FISH","761.png","761-fix.html"],["Cheese Rolling","762.png","762-fix.html"],["Flying Gorilla 3D","763.png","763-fix.html"],["Five Night's at Shrek's Hotel","764.png","764-fix.html"],["Scary Shawarma Kiosk: the ANOMALY","765.png","765-fix.html"],["Suika Game","766.png","766-fix2.html"],["Stick Slasher","767.png","767-fix.html"],["Stickman Kombat 2D","768.png","768-fix2.html"],["Stickman Duel","769.png","769-fix2.html"],["Sonic Robo Blast 2","770.png","770-fix2.html"],["Hollow Knight: Silksong","771.png","771-fix2.html"],["Sam & Max Hit the Road","772.png","772-fix.html"],["Command & Conquer","773.png","773-fix.html"],["Mountain Bike Racer","774.png","774-fix2.html"],["Bart Bash","775.png","775-fix.html"],["Your Only Move Is HUSTLE","776.png","776-fix.html"],["Outhold","777.png","777-fix2.html"],["Serial Experiments Lain","778.png","778-fix.html"],["I Have No Mouth, and I Must Scream","779.png","779-fix.html"],["Thing-Thing Arena 3","780.png","780-fix.html"],["Scratch Inc","781.png","781-fix.html"],["Um Jammer Lammy","782.png","782-fix3.html"],["Apes vs Helium","783.png","783-fix.html"],["Gabriel's Awesome Schoolhouse (GASH)","784.png","784-fix.html"],["Web Dashers","785.png","785-upd3.html"],["Volley Random","786.png","786-fix2.html"],["BeatBlock","787.png","787-fix.html"],["Vib-Ribbon","788.png","788-fix2.html"],["Stardew Valley","789.png","789-fix2.html"],["Helltaker","790.png","790-fix.html"],["Who's Your Daddy","791.png","791-fix2.html"],["Escape Road 3","792.png","792-fix2.html"],["Lethal Ape","793.png","793-fix.html"],["Fear & Hunger 2: Termina","794.png","794-fix2.html"],["UvuvwevwevweOnyetenvewveUgwemubwemOssas","795.png","795-fix.html"],["Slendytubbies 1","796.png","796-fix.html"],["Fih","797.png","797-fix.html"],["Hungry Lamu","798.png","798-fix2.html"],["Hungry Lamu 2","799.png","799-fix3.html"],["Rocket Goal.io","800.png","800-fix2.html"],["Trees Hate You","801.png","801-fix3.html"],["Scampton The Great","802.png","802-fix.html"],["Bendy and the Ink Machine: ALL CHAPTERS","803.png","803-fix2.html"],["Vampire Survivors","804.png","804-fix.html"],["Plague Inc","805.png","805-fix.html"],["Slendytubbies 2","806.png","806-fix.html"],["Slendytubbies 2D","807.png","807-fix.html"],["Spaceflight Simulator","808.png","808-fix.html"],["Rhythm Heaven","809.png","809-f.html"],["Need For Speed: Carbon","810.png","810-fix2.html"],["Need For Speed: Most Wanted","811.png","811-f.html"],["Need For Speed: Underground 2","812.png","812-f.html"],["Five Nights at Frickbear's 3","813.png","813-f3.html"],["MiSide","814.png","814.html"],["Baldi's Basics The Ultra Decompile","815.png","815.html"],["-3","816.png","816.html"],["-b","817.png","817-f.html"],["t³ (T cubed)","818.png","818.html"],["20 Minutes Till Dawn","819.png","819-fix2.html"],["Phoenix Wright - Ace Attorney","820.png","820-fix2.html"],["Apollo Justice - Ace Attorney","821.png","821-fix2.html"],["Phoenix Wright - Ace Attorney - Justice for All","822.png","822-fix.html"],["Ace Attorney Investigations - Miles Edgeworth","823.png","823-fix2.html"],["Phoenix Wright - Ace Attorney - Trials and Tribulations","824.png","824-fix.html"],["Cruelty Squad","825.png","825.html"],["Just Shapes & Beats","826.png","826-f.html"],["Totally Accurate Battle Simulator (TABS)","827.png","827-f.html"],["Animal Crossing (GAMECUBE)","828.png","828.html"],["Touhou 1 Touhou-Reiiden","829.png","829.html"],["Touhou 2 Touhou-Fuumaroku","830.png","830.html"],["Touhou 3 Touhou-Yumejikuu","831.png","831.html"],["Touhou 4 Touhou-Gensokyou","832.png","832.html"],["Touhou 5 Touhou-Kaikidan","833.png","833.html"],["I Wanna Be The Guy","834.png","834.html"],["YoHoHo.io","835.png","835-fix.html"],["Friday Night Funkin vs Shucks v2","836.png","836.html"],["Into Space 2","837.png","837-fix2.html"],["Vena","838.png","838.html"],["s.p.l.i.t","839.png","839.html"],["My Talking Baby Hippo","840.png","840-fix2.html"],["WarioWare: Touched!","841.png","841-f.html"],["Plants vs. Zombies GOTY Edition","842.png","842.html"],["La Madriguera (Lazy Bear Game)","843.png","843.html"],["Hammer 2: Reloaded","844.png","844-f.html"],["Swords and Sandals 2","845.png","845-fix2.html"],["One Shot: World Machine edition","846.png","846.html"],["PEAK","847.png","847.html"],["ClusterTruck","848.png","848.html"],["Azahar (Emulator)","849.png","849.html"],["Lobotomy Corporation","850.png","850.html"],["Grand Theft Auto 3","851.png","851.html"],["Granny 3","852.png","852.html"],["SCP: Containment Breach","853.png","853.html"],["Ravenfield","854.png","854.html"],["Trombone Champion","855.png","855.html"],["PikuNiku","856.png","856.html"],["Inscryption","857.png","857.html"],["60 Seconds! Reatomized","858.png","858.html"],["JoJo's Bizarre Adventure: Heritage for the Future","859.png","859-f.html"],["Endacopia","860.png","860.html"],["Friday Night Funkin': VS. Mario Ultra Rebooted","861.png","861.html"],["Friday Night Funkin': VS. Henry Stickmin V4","862.png","862.html"],["Friday Night Funkin': VS. Super Mario Bros. Funk Mix DX","863.png","863.html"],["Friday Night Funkin': VS. Seek's Cool Deltarune","864.png","864-fix.html"],["Lethal Company","865.png","865.html"],["Team Fortress 2","866.png","866.html"],["Gang Beasts","867.png","867.html"],["Geometry Dash","868.png","868-F2.html"]];
+  {
+    const have = new Set(gamesList.map(g => g[0].toLowerCase()));
+    gnGames.forEach(([name, cover, html]) => {
+      if (have.has(name.toLowerCase())) return;
+      have.add(name.toLowerCase());
+      const c = /^https?:/.test(cover) ? cover : GN_COVER + cover;
+      const h = /^https?:/.test(html)  ? html  : GN_HTML + html;
+      gamesList.push([name, c, '?gn=' + encodeURIComponent(h), false]);
+    });
+  }
+
+
   // ── REFS ──────────────────────────────────────────────────────────────────
   const grid     = document.getElementById('game-grid');
   const searchEl = document.getElementById('search');
@@ -719,14 +474,15 @@ ChatGPT, ../media/cloudimages/icon_ChatGPT.webp, ../app/cloud.html?game=com.open
       const shouldProxy = useProxy || ALWAYS_PROXY.includes(title);
       let finalLink = link;
       if (shouldProxy && !link.includes('proxy.texas-projects.xyz')) {
-        finalLink = PROXY_PREFIX + link;
+        // Proxy needs a full URL, not a relative path like ../games/x.html
+        finalLink = PROXY_PREFIX + new URL(link, location.href).href;
       }
       const card = document.createElement('div');
       card.className = 'game-card';
       card.setAttribute('role', 'link');
       card.tabIndex = 0;
-      card.onclick = () => window.location.href = finalLink;
-      card.onkeyup = e => { if (e.key === 'Enter') window.location.href = finalLink; };
+      card.onclick = () => go(finalLink);
+      card.onkeyup = e => { if (e.key === 'Enter') go(finalLink); };
 
       const badgeHTML = isCloud
         ? `<div class="cloud-badge" aria-label="Cloud game">
