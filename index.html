@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
   <script>if(new URLSearchParams(location.search).get('launch')!=='1')location.replace('start.html');</script>
+  <script>if("serviceWorker" in navigator){navigator.serviceWorker.register("/sw.js").catch(function(){});}</script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Rat Classroom</title>
@@ -277,6 +278,7 @@
         </div>
         <div style="font-size:.76rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:rgba(240,224,200,0.5);margin:22px 0 12px">What's new</div>
         <div style="display:flex;flex-direction:column;gap:12px;font-size:.92rem;color:rgba(240,224,200,0.92);line-height:1.5">
+          ${row('ri-shield-check-line','<b>Ad Blocker</b> &mdash; games run ad-free; ads &amp; trackers are blocked automatically.')}
           ${row('ri-gamepad-line','<b>Games</b> &mdash; tidied-up list (local + cloud) with Roblox, Subway Surfers &amp; Minecraft.')}
           ${row('ri-earth-line','<b>Internet</b> &mdash; a proxy browser: type any website and it loads right here.')}
           ${row('ri-clapperboard-line','<b>External Movies Site</b> &mdash; opens movies on cinejoy in a new tab.')}

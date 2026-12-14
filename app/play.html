@@ -315,6 +315,15 @@
         var base = '<base href="' + u.replace(/[^\/]*$/, '') + '">';
         h = /<head[^>]*>/i.test(h) ? h.replace(/<head[^>]*>/i, function(m){ return m + base; }) : base + h;
       }
+      h = h.replace(/<script\b[^>]*\bsrc\s*=\s*["']?[^"'>\s]*(?:rev\.iq|r9x\.in|doubleclick|googlesyndication|googletagmanager|googleadservices|google-analytics|pagead|bidbrain|serviceclic|show-sb|cloudpiko|bellnewyork|criteo|taboola|adsterra|ailogic)[^>]*>(?:\s*<\/script>)?/gi, '');
+      // strip INLINE obfuscated ad-bootstrap scripts: they carry no literal URL (built at
+      // runtime from atob + fromCharCode), so the src-strip above can't see them. The game's
+      // own scripts don't use this pair, so this targets only the ad loader.
+      h = h.replace(/<script\b(?![^>]*\bsrc\s*=)[^>]*>([\s\S]*?)<\/script>/gi, function(m, body){
+        return (/\batob\s*\(/.test(body) && /fromCharCode/.test(body)) ? '' : m;
+      });
+      var ab = '<scr'+'ipt src="' + location.origin + '/app/adblock.js"><\/scr'+'ipt>';
+      h = /<head[^>]*>/i.test(h) ? h.replace(/<head[^>]*>/i, function(m){ return m + ab; }) : ab + h;
       document.open(); document.write(h); document.close();
     }).catch(function(e){
       document.open(); document.write('<body style="background:#1a1008;color:#f0e0c8;font-family:sans-serif;padding:40px">Could not load game (' + e.message + ').</body>'); document.close();
@@ -646,9 +655,32 @@ ChatGPT, ../media/cloudimages/icon_ChatGPT.webp, ../app/cloud.html?game=com.open
   applyMode(currentMode, false);
 
   // ── SEARCH ────────────────────────────────────────────────────────────────
+  const fzNorm = s => (s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+  function fzSubseq(q, t){ let i = 0, start = -1, end = -1;
+    for (let j = 0; j < t.length && i < q.length; j++){ if (t[j] === q[i]){ if (start < 0) start = j; end = j; i++; } }
+    return i === q.length ? (end - start + 1) : -1; }
+  function fzLev(a, b){ const m = a.length, n = b.length; if (!m) return n; if (!n) return m;
+    let prev = []; for (let j = 0; j <= n; j++) prev[j] = j; let cur = new Array(n + 1);
+    for (let i = 1; i <= m; i++){ cur[0] = i;
+      for (let j = 1; j <= n; j++){ cur[j] = Math.min(prev[j] + 1, cur[j-1] + 1, prev[j-1] + (a[i-1] === b[j-1] ? 0 : 1)); }
+      const tmp = prev; prev = cur; cur = tmp; }
+    return prev[n]; }
+  function fzScore(q, t){ if (!q) return 0; if (t === q) return 1000;
+    if (t.indexOf(q) >= 0) return 800 - (t.length - q.length) - (t.indexOf(q) === 0 ? 0 : 40);
+    const sp = fzSubseq(q, t); if (sp >= 0) return 520 - (sp - q.length) * 4 - (t.length - q.length);
+    const tol = q.length <= 4 ? 1 : q.length <= 7 ? 2 : 3;
+    let best = fzLev(q, t);
+    for (let w = Math.max(1, q.length - tol); w <= q.length + tol && best > tol; w++){
+      for (let st = 0; st + w <= t.length; st++){ const d = fzLev(q, t.substr(st, w)); if (d < best) best = d; if (best === 0) break; } }
+    return best <= tol ? 300 - best * 60 : -1; }
   searchEl.addEventListener('input', () => {
-    const q = searchEl.value.toLowerCase().trim();
-    renderList(q ? currentList.filter(([t]) => t.toLowerCase().includes(q)) : currentList);
+    const raw = searchEl.value.trim();
+    if (!raw){ renderList(currentList); return; }
+    const q = fzNorm(raw);
+    const scored = [];
+    for (const g of currentList){ const sc = fzScore(q, fzNorm(g[0])); if (sc >= 0) scored.push([g, sc]); }
+    scored.sort((a, b) => b[1] - a[1] || a[0][0].localeCompare(b[0][0]));
+    renderList(scored.map(x => x[0]));
   });
 
   // "/" jumps straight to search
