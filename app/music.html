@@ -342,7 +342,7 @@
     document.querySelectorAll('.nlink').forEach(b=>b.classList.toggle('active', b.dataset.route===route.name)); }
 
   function navigate(name,opt){ route=Object.assign({name},opt||{}); renderContent(); renderLib(); $('app').classList.remove('nav-open'); }
-  function renderContent(){ const b=$('cbody');
+  function renderContent(){ const b=$('cbody'); loadCoverIndex().then(()=>{ document.querySelectorAll('.row').forEach(r=>{ const im=r.querySelector('.rthumb'); if(im){ const key=r.dataset.key; const c=coverByKey.get(key); if(c) im.src=c; else { const id=coverIndex.get(key); if(id){ const cdn=CDN_COVERS+String(id).replace(/[^a-zA-Z0-9_-]/g,'')+'.jpg'; testImg(cdn).then(ok=>{ if(ok){ coverByKey.set(key,cdn); im.src=cdn; } }); } } } }); });
     if(route.name==='home') renderHome(b);
     else if(route.name==='search') renderSearch(b);
     else if(route.name==='liked') renderSongView(b,{title:'Liked Songs',tag:'Playlist',liked:true,songs:state.liked,count:state.liked.length});
@@ -359,7 +359,7 @@
       const rc=document.createElement('div'); rc.className='cards'; state.recent.slice(0,8).forEach(s=>rc.appendChild(makeCard({title:s.name,sub:s.artist,song:s,onOpen:()=>userPlay([s],0),onPlay:()=>userPlay([s],0)}))); b.appendChild(rc); } }
   function makeCard({title,sub,liked,song,onOpen,onPlay}){ const c=document.createElement('div'); c.className='card';
     const art=document.createElement('div'); art.className='art'+(liked?' liked':'');
-    if(song){ const im=document.createElement('img'); im.style.cssText='width:100%;height:100%;object-fit:cover;border-radius:10px'; setImg(im,song.pic_id,song.source); art.appendChild(im); } else art.innerHTML=`<i class="${liked?'ri-heart-fill':'ri-music-2-line'}"></i>`;
+    if(song){ const im=document.createElement('img'); im.style.cssText='width:100%;height:100%;object-fit:cover;border-radius:10px'; im.src=PLACEHOLDER; thumbCover(song,im); art.appendChild(im); } else art.innerHTML=`<i class="${liked?'ri-heart-fill':'ri-music-2-line'}"></i>`;
     c.appendChild(art); c.insertAdjacentHTML('beforeend',`<div class="cn">${esc(title)}</div><div class="cs">${esc(sub||'')}</div>`);
     const pb=document.createElement('button'); pb.className='cplay'; pb.innerHTML='<i class="ri-play-fill"></i>'; pb.onclick=e=>{ e.stopPropagation(); onPlay&&onPlay(); }; c.appendChild(pb);
     c.onclick=()=>onOpen&&onOpen(); return c; }
@@ -395,7 +395,7 @@
   function renderRows(container,songs,opt){ opt=opt||{}; const rows=document.createElement('div'); rows.className='rows';
     songs.forEach((s,i)=>{ const row=document.createElement('div'); row.className='row'+(cur&&cur.id===s.id?' active':''); row.dataset.id=s.id; row.dataset.key=keyOf(s);
       const num=document.createElement('div'); num.className='rnum'; num.innerHTML=`<span class="n">${i+1}</span><span class="rplay"><i class="ri-play-fill"></i></span><span class="eq"><span></span><span></span><span></span></span>`;
-      const info=document.createElement('div'); info.className='rinfo'; const img=document.createElement('img'); img.className='rthumb'; img.src=PLACEHOLDER; const _ckey=keyOf(s); if(coverByKey.has(_ckey)) img.src=coverByKey.get(_ckey);
+      const info=document.createElement('div'); info.className='rinfo'; const img=document.createElement('img'); img.className='rthumb'; img.src=PLACEHOLDER; thumbCover(s,img);
       const tx=document.createElement('div'); tx.className='rtext'; tx.innerHTML=`<div class="rtitle">${esc(clean(s.name))}</div><div class="rartist">${esc(s.artist||'')}${s.source?' <span style="opacity:.55;font-size:.85em">· '+esc(srcLabel(s.source))+'</span>':''}</div>`; info.appendChild(img); info.appendChild(tx);
       const like=document.createElement('button'); like.className='rlike'+(isLiked(s)?' on':''); like.innerHTML=`<i class="${isLiked(s)?'ri-heart-fill':'ri-heart-line'}"></i>`;
       like.onclick=e=>{ e.stopPropagation(); toggleLike(s); like.className='rlike'+(isLiked(s)?' on':''); like.innerHTML=`<i class="${isLiked(s)?'ri-heart-fill':'ri-heart-line'}"></i>`; };
@@ -433,27 +433,44 @@
      cover to the covers worker so it is cached for next time. */
   const COVER_UP='https://covers.4texasplayz4.workers.dev/';
   const CDN_COVERS='https://raw.githubusercontent.com/4texas4/album-covers/main/covers/';
+  const COVER_INDEX='https://raw.githubusercontent.com/4texas4/album-covers/refs/heads/main/index.json';
   const coverTried=new Set(); let coverUpAt=0;
-  function coverFile(s){ const pid=s&&s.pic_id; if(!pid) return ''; const id=String(pid).replace(/[^a-zA-Z0-9_-]/g,''); return id?(id+'.jpg'):''; }
+  const coverIndex=new Map();   // "name|artist" -> pic_id, from the repo's index.json (fast cover id without the search/pic API)
+  function loadCoverIndex(){ return fetch(COVER_INDEX+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{ if(j&&typeof j==='object') for(const k in j) coverIndex.set(String(k).toLowerCase().trim(), String(j[k])); }).catch(function(){}); }
+  loadCoverIndex();
+  function idForSong(s){ if(!s) return ''; const pid=s.pic_id||coverIndex.get(keyOf(s)); return pid?String(pid).replace(/[^a-zA-Z0-9_-]/g,''):''; }
+  function recordCombo(s){ try{ const id=s&&s.pic_id, key=keyOf(s); if(!id||!key||coverIndex.get(key)===String(id)) return; coverIndex.set(key,String(id)); fetch(COVER_UP+'?map=1',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({key:key,id:String(id)})}).catch(function(){}); }catch(e){} }
+  function coverFile(s){ const id=idForSong(s); return id?(id+'.jpg'):''; }
   function testImg(url){ return new Promise(res=>{ const im=new Image(); im.onload=()=>res(im.naturalWidth>0); im.onerror=()=>res(false); im.src=url; }); }
+  function thumbCover(s,imgEl){ if(!s||!imgEl) return; const key=keyOf(s);
+    const c=coverByKey.get(key); if(c){ imgEl.src=c; return; }
+    const fn=coverFile(s); if(!fn) return; const cdn=CDN_COVERS+fn;   // resolves via pic_id OR the index combo
+    testImg(cdn).then(ok=>{ if(ok){ coverByKey.set(key,cdn); imgEl.src=cdn; if(s.pic_id) recordCombo(s); } }); }
   function paintCover(s,tok,cover){ if(tok!==playToken) return;
     if(cover){ coverByKey.set(keyOf(s),cover); $('np-cover').src=cover; $('nf-cover').src=cover; document.querySelectorAll('.row').forEach(r=>{ if(r.dataset.key===keyOf(s)||(s.id&&r.dataset.id===s.id)){ const im=r.querySelector('.rthumb'); if(im) im.src=cover; } }); }
     const val=cover?`url("${cover}")`:vibeGradient(s); const bg=$('bg-art'); bg.style.backgroundImage=val; bg.classList.add('on'); $('nf-bg').style.backgroundImage=val; }
-  async function cacheCover(s,fn){ if(!fn||coverTried.has(fn)) return; coverTried.add(fn);
+  async function cacheCover(s,fn){ if(!fn||coverTried.has(fn)){ console.log('[cover] skip — no filename or already tried this session:',fn); return; } coverTried.add(fn);
     const wait=Math.max(0,coverUpAt-Date.now()); coverUpAt=Date.now()+wait+1300;   // keep uploads >=1.3s apart (worker bans faster)
     if(wait) await new Promise(r=>setTimeout(r,wait));
-    try{ const picUrl=API+'?'+new URLSearchParams({types:'pic',source:s.source||SOURCE,size:'300',netease_picid:s.pic_id});
-      const r=await fetch(picUrl); if(!r.ok) return; const ct=r.headers.get('content-type')||''; let blob;
-      if(ct.indexOf('json')>=0){ const j=await r.json(); const u=j&&(j.url||j.pic||(j.data&&j.data.url)); if(!u) return; const r2=await fetch(u); if(!r2.ok) return; blob=await r2.blob(); }
+    try{ console.log('[cover] trying to cache',fn);
+      const picUrl=API+'?'+new URLSearchParams({types:'pic',source:s.source||SOURCE,size:'500',id:s.pic_id});
+      const r=await fetch(picUrl); console.log('[cover] pic API',r.status,r.headers.get('content-type')); if(!r.ok){ console.log('[cover] ABORT: pic request not ok'); return; } const ct=r.headers.get('content-type')||''; let blob;
+      if(ct.indexOf('json')>=0){ const j=await r.json(); const u=j&&(j.url||j.pic||(j.data&&j.data.url)); if(!u){ console.log('[cover] ABORT: no image url in JSON',j); return; } const r2=await fetch(u); if(!r2.ok){ console.log('[cover] ABORT: image url not ok',r2.status); return; } blob=await r2.blob(); }
       else blob=await r.blob();
-      if(!blob||!blob.size||blob.size>200*1024) return; const bt=blob.type||''; if(bt&&!/jpe?g/i.test(bt)) return;
-      await fetch(COVER_UP+'?filename='+encodeURIComponent(fn),{method:'POST',headers:{'Content-Type':'image/jpeg'},body:blob});
-    }catch(e){} }
+      console.log('[cover] blob size',blob&&blob.size,'type',blob&&blob.type);
+      if(!blob||!blob.size||blob.size>200*1024){ console.log('[cover] ABORT: blob empty or >200KB'); return; } const bt=blob.type||''; if(bt&&!/jpe?g/i.test(bt)){ console.log('[cover] ABORT: not a jpeg:',bt); return; }
+      const up=await fetch(COVER_UP+'?filename='+encodeURIComponent(fn),{method:'POST',headers:{'Content-Type':'image/jpeg'},body:blob});
+      const txt=await up.text().catch(function(){return '';});
+      console.log('[cover] UPLOAD response',up.status,up.statusText,'—',txt.slice(0,200));
+      recordCombo(s);
+    }catch(e){ console.log('[cover] ERROR (likely CORS/network):',String(e)); } }
   function applyCover(s,tok){
+    const cached=coverByKey.get(keyOf(s));   // resolved already this session -> reuse, never touch the API again
+    if(cached){ paintCover(s,tok,cached); return; }
     const fn=coverFile(s);
     if(fn){ const cdn=CDN_COVERS+fn;
       testImg(cdn).then(ok=>{ if(tok!==playToken) return;
-        if(ok) paintCover(s,tok,cdn);
+        if(ok){ paintCover(s,tok,cdn); recordCombo(s); }
         else resolvePic(s.pic_id,s.source).then(u=>{ if(tok!==playToken) return; const cover=(u&&u!==PLACEHOLDER)?u:''; paintCover(s,tok,cover); if(cover) cacheCover(s,fn); }); });
     } else resolvePic(s.pic_id,s.source).then(u=>{ if(tok!==playToken) return; paintCover(s,tok,(u&&u!==PLACEHOLDER)?u:''); });
   }

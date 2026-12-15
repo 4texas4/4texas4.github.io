@@ -322,7 +322,7 @@
       h = h.replace(/<script\b(?![^>]*\bsrc\s*=)[^>]*>([\s\S]*?)<\/script>/gi, function(m, body){
         return (/\batob\s*\(/.test(body) && /fromCharCode/.test(body)) ? '' : m;
       });
-      var ab = '<scr'+'ipt src="' + location.origin + '/app/adblock.js"><\/scr'+'ipt>';
+      var ab = '<scr'+'ipt src="' + location.origin + '/app/cdn-fallback.js"><\/scr'+'ipt><scr'+'ipt src="' + location.origin + '/app/adblock.js"><\/scr'+'ipt>';
       h = /<head[^>]*>/i.test(h) ? h.replace(/<head[^>]*>/i, function(m){ return m + ab; }) : ab + h;
       document.open(); document.write(h); document.close();
     }).catch(function(e){
