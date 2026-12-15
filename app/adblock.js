@@ -64,7 +64,13 @@
   try{ var _ab={loaded:true,length:0,push:function(){return 0;}};
     Object.defineProperty(window,'adsbygoogle',{configurable:true,get:function(){return _ab;},set:function(){}}); }catch(e){}
   try{ window.googletag = window.googletag || {}; window.googletag.cmd = window.googletag.cmd || { push:function(){return 0;} }; }catch(e){}
-  try{ window.PokiSDK = window.PokiSDK || {}; ['commercialBreak','rewardedBreak','displayAd'].forEach(function(k){ if(typeof window.PokiSDK[k]!=='function') window.PokiSDK[k]=function(){return Promise.resolve();}; }); }catch(e){}
+  try{ var P=window.PokiSDK=window.PokiSDK||{}; var noop=function(){}; var pres=function(){return Promise.resolve();};
+    var stub={ init:pres, setDebug:noop, gameLoadingStart:noop, gameLoadingFinished:noop, gameplayStart:noop, gameplayStop:noop,
+      commercialBreak:pres, rewardedBreak:function(){return Promise.resolve(false);}, displayAd:noop, destroyAd:noop,
+      shareableURL:function(){return Promise.resolve(location.href);}, getURLParam:function(k){try{return new URLSearchParams(location.search).get(k)||'';}catch(e){return '';}},
+      isAdBlocked:function(){return false;}, captureError:noop, sendTrackingEvent:noop, trackHit:noop, muteAd:noop, unmuteAd:noop,
+      setPlaytestChannel:noop, playtestGetAABTestValue:function(){return Promise.resolve(null);}, getViewPort:function(){return Promise.resolve({});} };
+    for(var k in stub){ if(typeof P[k]!=='function') P[k]=stub[k]; } }catch(e){}
 
   // 7) remove ad DOM nodes (observer inspects only newly-added nodes = cheap)
   function kill(n){ try{ if(n&&n.parentNode) n.parentNode.removeChild(n); }catch(e){} }
