@@ -18,11 +18,13 @@
     --glass:rgba(32,20,10,0.55);
     --glass-brd:rgba(255,235,200,0.14);
   }
+  html{ scrollbar-width:none; -ms-overflow-style:none; }
+  *::-webkit-scrollbar{ width:0 !important; height:0 !important; display:none !important; }
   html,body{ height:100%; font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif; }
   body{
     min-height:100vh;
     display:flex; flex-direction:column; align-items:center; justify-content:center;
-    color:var(--text); overflow:hidden; position:relative;
+    color:var(--text); overflow-x:hidden; overflow-y:auto; scrollbar-width:none; -ms-overflow-style:none; position:relative;
     background:transparent;
     padding:24px;
   }
@@ -39,7 +41,7 @@
   }
   @keyframes breathe{ 0%,100%{opacity:.35} 50%{opacity:.6} }
 
-  .stage{ position:relative; z-index:1; display:flex; flex-direction:column; align-items:center; gap:34px; }
+  .stage{ position:relative; z-index:1; margin:auto; display:flex; flex-direction:column; align-items:center; gap:28px; }
 
   /* ── HERO TITLE ── */
   .hero{ text-align:center; }
@@ -127,6 +129,49 @@
     .status .chip.date{ display:none; }
     .stage{ gap:26px; }
   }
+  .donors{ position:absolute; top:100%; left:50%; transform:translateX(-50%); margin-top:14px; display:flex; flex-direction:column; align-items:center; gap:10px; width:min(560px,94%); transition:transform .42s cubic-bezier(.2,.8,.2,1), opacity .36s ease; }
+  .donors.morph{ transform:translateX(-50%) translateY(-26vh) scale(1.1); opacity:0; pointer-events:none; }
+  .donors-head{ display:flex; flex-direction:column; align-items:center; gap:4px; width:100%; }
+  .dh-top{ display:flex; align-items:center; gap:18px; width:min(560px,94%); }
+  .dh-top .dh-line{ flex:1; height:1px; }
+  .dh-top .dh-line.l{ background:linear-gradient(90deg,transparent,var(--glass-brd)); }
+  .dh-top .dh-line.r{ background:linear-gradient(90deg,var(--glass-brd),transparent); }
+  .dh-title{ font-size:.92rem; font-weight:800; letter-spacing:.2em; text-transform:uppercase; color:var(--muted); white-space:nowrap; }
+  .dh-sub{ font-size:.58rem; font-weight:700; letter-spacing:.26em; text-transform:uppercase; color:rgba(240,224,200,0.4); }
+  .donors-scroll{ width:100%; display:flex; flex-direction:column; align-items:center; }
+  .donors-list{ display:flex; flex-direction:column; align-items:center; gap:10px; padding:4px 0; }
+  .donor{ display:flex; align-items:center; gap:16px; cursor:pointer; background:none; border:none; font-family:inherit; padding:2px 6px; }
+  .donor.fade{ opacity:.9; -webkit-mask-image:linear-gradient(to bottom,#000 18%,transparent 92%); mask-image:linear-gradient(to bottom,#000 18%,transparent 92%); }
+  .donor .star{ color:var(--cheese); opacity:1; font-size:1.6rem; filter:drop-shadow(0 0 5px rgba(242,193,78,0.6)); transition:opacity .15s, transform .15s; }
+  .donor .nm{ font-size:clamp(1.5rem,4vw,2.1rem); font-weight:900; font-style:italic; letter-spacing:-.02em; line-height:1.2; padding:0 .22em; overflow:visible; transform:skewX(-7deg); background:linear-gradient(135deg,var(--cheese),var(--accent2)); -webkit-background-clip:text; background-clip:text; color:transparent; -webkit-text-stroke:0.8px #eaa94e; }
+  .donor:hover .star{ opacity:1; transform:scale(1.2); }
+  .donor:hover .nm{ filter:brightness(1.12); }
+  .scroll-more{ margin-top:14px; background:none; border:none; font-family:inherit; cursor:pointer; font-size:.6rem; font-weight:800; letter-spacing:.3em; text-transform:uppercase; color:rgba(240,224,200,0.42); display:inline-flex; flex-direction:column; align-items:center; gap:1px; transition:color .15s; }
+  .scroll-more:hover{ color:var(--cheese); }
+  .scroll-more i{ font-size:1rem; letter-spacing:0; }
+  #donor-modal{ position:fixed; inset:0; z-index:4000; display:flex; align-items:center; justify-content:center; padding:20px; background:rgba(8,4,1,0.66); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); opacity:0; visibility:hidden; transition:opacity .22s ease, visibility .22s ease; }
+  #donor-modal.open{ opacity:1; visibility:visible; }
+  #donor-modal .card{ width:min(480px,92vw); max-height:90vh; display:flex; flex-direction:column; background:rgba(16,8,2,0.98); border:1px solid var(--glass-brd); border-radius:22px; box-shadow:0 30px 80px rgba(0,0,0,0.7); padding:34px 32px; text-align:center; position:relative; opacity:0; transform:translateY(16px) scale(.97); transition:opacity .24s ease, transform .26s cubic-bezier(.2,.8,.2,1); }
+  #donor-modal.open .card{ opacity:1; transform:none; transition-delay:.12s; }
+  #donor-modal .dm-head{ font-size:.78rem; font-weight:800; letter-spacing:.2em; text-transform:uppercase; color:var(--muted); margin-bottom:18px; }
+  #donor-modal .dm-list{ display:flex; flex-direction:column; gap:14px; flex:1 1 auto; min-height:0; overflow-y:auto; text-align:left; }
+  #donor-modal .dm-row{ background:var(--glass); border:1px solid var(--glass-brd); border-radius:12px; padding:12px 16px; opacity:0; transform:translateY(10px); transition:opacity .34s ease, transform .34s cubic-bezier(.2,.8,.2,1); }
+  #donor-modal.open .dm-row{ opacity:1; transform:none; }
+  #donor-modal .dm-rtop{ display:flex; align-items:baseline; justify-content:space-between; gap:12px; }
+  #donor-modal .dm-rname{ font-size:1.5rem; font-weight:900; font-style:italic; letter-spacing:-.02em; padding:0 .18em; transform:skewX(-7deg); background:linear-gradient(135deg,var(--cheese),var(--accent2)); -webkit-background-clip:text; background-clip:text; color:transparent; -webkit-text-stroke:0.6px #eaa94e; }
+  #donor-modal .dm-ramt{ font-size:1rem; font-weight:800; color:var(--accent2); white-space:nowrap; }
+  #donor-modal .dm-rmsg{ margin-top:5px; font-size:.9rem; color:var(--text); line-height:1.45; font-style:italic; opacity:.85; }
+  #donor-modal .dm-foot{ display:flex; align-items:center; justify-content:space-between; gap:12px; margin-top:20px; }
+  #donor-modal .dm-cta{ display:inline-flex; align-items:center; gap:7px; font-size:.85rem; color:var(--muted); text-decoration:none; transition:color .15s; }
+  #donor-modal .dm-goal{ font-size:.8rem; font-weight:700; color:var(--accent2); white-space:nowrap; }
+  #donor-modal .dm-cta:hover{ color:var(--cheese); }
+  #donor-modal .dm-close{ position:absolute; top:10px; right:14px; background:none; border:none; color:var(--muted); font-size:24px; line-height:1; cursor:pointer; }
+  #donor-modal .dm-close:hover{ color:var(--text); }
+
+  /* progressive trim as the screen gets shorter (e.g. phone in landscape) */
+  @media (max-height:560px){ .donors{ display:none !important; } }
+  @media (max-height:430px){ .status, .tiles{ display:none !important; } }
+  @media (max-height:330px){ .eyebrow, .tagline{ display:none !important; } }
 </style>
 </head>
 <body>
@@ -151,6 +196,14 @@
         <i class="ri-film-line"></i><span class="lbl">Watch</span><span class="sub">Movies</span>
       </a>
     </nav>
+
+    <section class="donors">
+      <div class="donors-head">
+        <div class="dh-top"><span class="dh-line l"></span><span class="dh-title">Rat Games was made possible by</span><span class="dh-line r"></span></div>
+        <div class="dh-sub">Supported through donations</div>
+      </div>
+      <div class="donors-scroll" id="donors-scroll"><div class="donors-list" id="donors-list"></div><button class="scroll-more" onclick="openAll()">Scroll / Click <i class="ri-arrow-down-s-line"></i></button></div>
+    </section>
   </div>
 
   <div class="status">
@@ -220,6 +273,45 @@
       b.addEventListener('levelchange',upd); b.addEventListener('chargingchange',upd); upd();
     });
   } else { bt.textContent='N/A'; }
+</script>
+<div id="donor-modal"><div class="card"><button class="dm-close" onclick="closeDonor()">&times;</button><div class="dm-head">Rat Games was made possible by</div><div class="dm-list" id="dm-list"></div><div class="dm-foot"><a class="dm-cta" href="https://ko-fi.com/ratgames" target="_blank" rel="noopener">Wanna support Rat Games? <i class="ri-cup-line"></i></a><span class="dm-goal" id="dm-goal"></span></div></div></div>
+<script>
+(function(){
+  var DONORS=[
+    {name:'Kyler', amount:1, msg:"Don't spend it all in one place."},
+    {name:'empty', amount:0, msg:''},
+    {name:'empty', amount:0, msg:''}
+  ];
+  var list=document.getElementById('donors-list');
+  DONORS.slice(0,2).forEach(function(d,i){ var b=document.createElement('button'); b.className='donor'+(d.amount?'':' empty');
+    b.innerHTML='<i class="ri-star-line star"></i><span class="nm"></span><i class="ri-star-line star"></i>';
+    b.querySelector('.nm').textContent=d.name;
+    if(i>0) b.className+=" fade";
+    b.onclick=function(){ openAll(); }; list.appendChild(b); });
+  var sc=document.getElementById('donors-scroll');
+  if(sc) sc.addEventListener('wheel',function(e){ e.preventDefault(); openAll(); },{passive:false});
+  if(sc) sc.addEventListener('click',function(){ openAll(); });
+  window.openAll=function(){
+    var L=document.getElementById('dm-list'); L.innerHTML='';
+    DONORS.forEach(function(d,idx){
+      var row=document.createElement('div'); row.className='dm-row';
+      row.style.transitionDelay=(0.16 + idx*0.07)+'s';
+      var top=document.createElement('div'); top.className='dm-rtop';
+      var nm=document.createElement('span'); nm.className='dm-rname'; nm.textContent=d.name;
+      var amt=document.createElement('span'); amt.className='dm-ramt'; amt.textContent='$'+d.amount;
+      top.appendChild(nm); top.appendChild(amt); row.appendChild(top);
+      if(d.msg){ var msg=document.createElement('div'); msg.className='dm-rmsg'; msg.textContent=d.msg; row.appendChild(msg); }
+      L.appendChild(row);
+    });
+    var GOAL=10, total=DONORS.reduce(function(a,d){return a+d.amount;},0);
+    document.getElementById('dm-goal').textContent=Math.round(total/GOAL*100)+'% of $'+GOAL+' goal complete';
+    var dn=document.querySelector('.donors'); if(dn) dn.classList.add('morph');
+    var mod=document.getElementById('donor-modal');
+    requestAnimationFrame(function(){ requestAnimationFrame(function(){ mod.classList.add('open'); }); }); };
+  window.closeDonor=function(){ document.getElementById('donor-modal').classList.remove('open');
+    var dn=document.querySelector('.donors'); if(dn) dn.classList.remove('morph'); };
+  document.getElementById('donor-modal').addEventListener('click',function(e){ if(e.target.id==='donor-modal') closeDonor(); });
+})();
 </script>
 </body>
 </html>
