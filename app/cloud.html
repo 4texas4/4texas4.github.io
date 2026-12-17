@@ -230,6 +230,16 @@ gtag('config', 'G-Q30NXCCZNN');
         <img id="run-game-icon" src="" alt="" style="width:80px;height:80px;border-radius:20px;box-shadow:0 4px 16px rgba(0,0,0,.15);display:none"/>
         <div class="run-spinner"></div>
         <div id="step-msg" style="font-size:14px;color:#f0e0c8;font-weight:500;min-height:20px"></div>
+        <div id="queue-info" style="display:none;flex-direction:column;gap:6px;width:100%">
+          <div style="display:flex;justify-content:space-between;background:rgba(255,235,200,.06);border:1px solid rgba(255,235,200,.12);border-radius:12px;padding:10px 16px">
+            <span style="font-size:12px;color:rgba(240,200,140,.5);text-transform:uppercase;font-weight:700;letter-spacing:.08em">Your place in queue</span>
+            <span id="queue-pos-display" style="font-size:16px;color:#f0e0c8;font-weight:800">—</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;background:rgba(255,235,200,.06);border:1px solid rgba(255,235,200,.12);border-radius:12px;padding:10px 16px">
+            <span style="font-size:12px;color:rgba(240,200,140,.5);text-transform:uppercase;font-weight:700;letter-spacing:.08em">Estimated time</span>
+            <span id="queue-time-display" style="font-size:16px;color:#f0a060;font-weight:800">—</span>
+          </div>
+        </div>
         <div style="width:100%;background:rgba(255,235,200,.1);border-radius:99px;height:6px;overflow:hidden">
           <div id="run-progress-bar" style="height:100%;width:0%;background:linear-gradient(90deg,#c0622f,#f0a060);border-radius:99px;transition:width .4s ease"></div>
         </div>
@@ -452,6 +462,64 @@ async function doLogin() {
   }
 }
 
+// ── Queue modal ──────────────────────────────────────────────────────────────
+let _queueTimer = null;
+function _showQueueModal(pos, estTime) {
+  let el = document.getElementById('queue-modal');
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'queue-modal';
+    el.style.cssText = [
+      'position:fixed','inset:0','z-index:10001',
+      'background:rgba(10,4,0,.82)','backdrop-filter:blur(8px)',
+      'display:flex','flex-direction:column',
+      'align-items:center','justify-content:center',
+      'font-family:-apple-system,BlinkMacSystemFont,sans-serif','gap:16px'
+    ].join(';');
+    el.innerHTML = `
+      <div style="font-size:28px;font-weight:800;background:linear-gradient(135deg,#ffd9b0,#f0a060);-webkit-background-clip:text;background-clip:text;color:transparent;margin-bottom:4px">Rat Cloud</div>
+      <div style="font-size:13px;color:rgba(240,210,170,.55);letter-spacing:.06em;text-transform:uppercase;margin-bottom:18px">Waiting for a cloud device</div>
+      <div style="width:56px;height:56px;border:4px solid rgba(240,200,140,.12);border-top-color:#c0622f;border-radius:50%;animation:_sp .8s linear infinite;margin-bottom:20px"></div>
+      <div style="display:flex;gap:16px;margin-bottom:20px">
+        <div style="background:rgba(255,235,200,.06);border:1px solid rgba(255,235,200,.1);border-radius:16px;padding:16px 24px;text-align:center;min-width:100px">
+          <div style="font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:rgba(240,210,170,.45);margin-bottom:6px">Position</div>
+          <div id="queue-num" style="font-size:32px;font-weight:900;color:#f0a060;line-height:1">--</div>
+        </div>
+        <div style="background:rgba(255,235,200,.06);border:1px solid rgba(255,235,200,.1);border-radius:16px;padding:16px 24px;text-align:center;min-width:100px">
+          <div style="font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:rgba(240,210,170,.45);margin-bottom:6px">Est. Time</div>
+          <div id="queue-time" style="font-size:32px;font-weight:900;color:#f0a060;line-height:1">--</div>
+        </div>
+      </div>
+      <div style="font-size:13px;color:rgba(240,210,170,.4);margin-bottom:16px">Checking every 5 seconds&hellip;</div>
+      <button onclick="_cancelQueue()" style="background:rgba(255,235,200,.06);border:1px solid rgba(255,235,200,.14);color:rgba(240,224,200,.6);padding:12px 32px;border-radius:14px;cursor:pointer;font-size:14px;font-weight:600;font-family:inherit;width:100%">Cancel</button>
+    `;
+    document.body.appendChild(el);
+  }
+  document.getElementById('queue-num').textContent = pos !== null && pos !== undefined ? pos : '--';
+  const timeEl = document.getElementById('queue-time');
+  if (timeEl) timeEl.textContent = estTime !== null && estTime !== undefined ? estTime + 's' : '--';
+  // Also update loading screen queue info
+  const qInfo = document.getElementById('queue-info');
+  const qPos = document.getElementById('queue-pos-display');
+  const qTime = document.getElementById('queue-time-display');
+  if (qInfo) qInfo.style.display = 'flex';
+  if (qPos) qPos.textContent = pos !== null && pos !== undefined ? pos : '—';
+  if (qTime) qTime.textContent = estTime !== null && estTime !== undefined ? estTime + 's' : '—';
+  el.style.display = 'flex';
+}
+function _hideQueueModal() {
+  const el = document.getElementById('queue-modal');
+  if (el) el.style.display = 'none';
+  const qInfo = document.getElementById('queue-info');
+  if (qInfo) qInfo.style.display = 'none';
+}
+function _cancelQueue() {
+  clearInterval(_queueTimer);
+  _queueTimer = null;
+  _hideQueueModal();
+  document.getElementById('login-screen').style.display = '';
+}
+
 async function startRoblox() {
   const host = await getApiHost();
   if (!host) { document.getElementById('login-error').textContent = 'Could not reach server.'; return; }
@@ -463,27 +531,59 @@ async function startRoblox() {
     if (pr.code === 0 && pr.data?.list?.length > 0) androidId = pr.data.list[0].android_id;
   } catch {}
 
-  try {
-    const cr = await (await apiFetch(host, '/phone/connect', {
-      method: 'POST',
-      body: JSON.stringify({
-        android_id: androidId, game_name: ROBLOX_PKG,
-        screen_res: '720x1280',
-        server_id: parseInt(localStorage.getItem('selectedServer') || '2'),
-        params: JSON.stringify({ language: 'en' }), ad_unblock: false
-      })
-    })).json();
-    if (cr.code === 0 && cr.data?.sid) {
-      bootApp(cr.data.sid, ud.token, ud.email, androidId);
-    } else {
+  async function tryConnect() {
+    try {
+      const cr = await (await apiFetch(host, '/phone/connect', {
+        method: 'POST',
+        body: JSON.stringify({
+          android_id: androidId, game_name: ROBLOX_PKG,
+          screen_res: '720x1280',
+          server_id: parseInt(localStorage.getItem('selectedServer') || '2'),
+          params: JSON.stringify({ language: 'en' }), ad_unblock: false
+        })
+      })).json();
+
+      if (cr.code === 0 && cr.data?.sid) {
+        // Got a slot — clear queue polling and launch
+        clearInterval(_queueTimer);
+        _queueTimer = null;
+        _hideQueueModal();
+        bootApp(cr.data.sid, ud.token, ud.email, androidId);
+        return true;
+      }
+
+      // Queue response: server returns non-zero with wait_no (position) or similar
+      const pos = cr.data?.wait_no ?? cr.data?.position ?? cr.data?.queue_no ?? null;
+      const estTime = cr.data?.waiting_time ?? cr.data?.wait_time ?? cr.data?.est_time ?? null;
+      // Queue: code===0 but no sid yet, OR non-zero with queue-related message
+      if ((cr.code === 0 && !cr.data?.sid) || pos !== null || estTime !== null || cr.message?.toLowerCase().includes('wait') || cr.message?.toLowerCase().includes('queue') || cr.message?.toLowerCase().includes('busy')) {
+        document.getElementById('login-screen').style.display = 'none';
+        _showQueueModal(pos, estTime);
+        return false; // keep polling
+      }
+
+      // Real error
+      clearInterval(_queueTimer);
+      _queueTimer = null;
+      _hideQueueModal();
+      document.getElementById('login-screen').style.display = '';
       document.getElementById('login-error').textContent = cr.message || 'Could not start game.';
-      document.getElementById('submit-btn').textContent = 'Sign In';
-      document.getElementById('submit-btn').disabled = false;
+      return true; // stop polling
+    } catch (e) {
+      clearInterval(_queueTimer);
+      _queueTimer = null;
+      _hideQueueModal();
+      document.getElementById('login-screen').style.display = '';
+      document.getElementById('login-error').textContent = 'Connection failed: ' + e.message;
+      return true;
     }
-  } catch (e) {
-    document.getElementById('login-error').textContent = 'Connection failed: ' + e.message;
-    document.getElementById('submit-btn').textContent = 'Sign In';
-    document.getElementById('submit-btn').disabled = false;
+  }
+
+  const done = await tryConnect();
+  if (!done && !_queueTimer) {
+    _queueTimer = setInterval(async () => {
+      await tryConnect();
+    }, 5000);
   }
 }
 
@@ -778,14 +878,14 @@ document.getElementById('vid-bg').addEventListener('click', e => { if (e.target 
 // --- Guided account-creation walkthrough ---
 const SG_URL = 'https://geometry.today/';   // where Google sign-in actually works; switch to your proxy URL if you prefer
 const SG_STEPS = [
-  { t:'Sign in', b:'Click the purple <b>Sign In</b> button in the corner of the page.' },
-  { t:'Connect your account', b:'<ul><li>Choose <b>US East</b> in the dropdown.</li><li>Click <b>Sign in with Google</b> and pick your account.</li></ul>' },
-  { t:'Set your password', b:'<ul><li>Open your <b>profile</b> in the corner.</li><li>Click <b>Set up</b> next to Password.</li><li>Type a password, <b>save</b> it, then hit <b>Done</b> \u2014 that\'s your login.</li></ul>' }
+  { t:'Welcome', b:'<p style="margin:0">Look at the left panel and follow the steps exactly. Use the page on the right to complete each one.</p>', noFrame: true },
+  { t:'Sign in', b:'<ul><li>Click the purple <b>Sign In</b> button in the top-right corner.</li><li>Click <b>Sign in with Google</b> and pick your account.</li></ul>' },
+  { t:'Set a password', b:'<ul><li>Click your <b>profile</b> in the top-right corner.</li><li>Click <b>Set up</b> next to Password.</li><li>Enter a password and hit <b>Save</b>.</li></ul>' }
 ];
 let sgI = 0;
 function showLogin(){ document.getElementById('login-landing').style.display='none'; var f=document.getElementById('login-form'); f.style.display='flex'; var e=document.getElementById('email'); if(e) e.focus(); }
 function showLanding(){ document.getElementById('login-form').style.display='none'; document.getElementById('login-landing').style.display='flex'; }
-function openGuide(){ sgI = 0; document.getElementById('sg-frame').src = SG_URL; document.getElementById('signup-guide').classList.add('open'); renderGuide(); }
+function openGuide(){ sgI = 0; document.getElementById('sg-frame').src = 'about:blank'; document.getElementById('signup-guide').classList.add('open'); renderGuide(); }
 function closeGuide(){ document.getElementById('signup-guide').classList.remove('open'); document.getElementById('sg-frame').src = 'about:blank'; }
 function renderGuide(){ const s = SG_STEPS[sgI];
   document.getElementById('sg-step-count').textContent = 'Step ' + (sgI+1) + ' of ' + SG_STEPS.length;
@@ -794,6 +894,10 @@ function renderGuide(){ const s = SG_STEPS[sgI];
   document.getElementById('sg-dots').innerHTML = SG_STEPS.map((_,i)=>'<span class="'+(i===sgI?'on':'')+'"></span>').join('');
   document.getElementById('sg-back').disabled = (sgI === 0);
   document.getElementById('sg-next').textContent = (sgI === SG_STEPS.length-1) ? 'Done' : 'Next';
+  const wrap = document.getElementById('sg-frame-wrap');
+  const newtab = document.getElementById('sg-newtab');
+  if (s.noFrame) { wrap.style.display = 'none'; newtab.style.display = 'none'; }
+  else { wrap.style.display = ''; newtab.style.display = ''; if (document.getElementById('sg-frame').src === 'about:blank') document.getElementById('sg-frame').src = SG_URL; }
 }
 function guideNext(){ if (sgI < SG_STEPS.length-1){ sgI++; renderGuide(); } else { closeGuide(); showLogin(); } }
 function guideBack(){ if (sgI > 0){ sgI--; renderGuide(); } }
