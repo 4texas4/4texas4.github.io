@@ -432,8 +432,16 @@ async function doLogin() {
       body: JSON.stringify({ email, password: pass })
     })).json();
     if (r.code === 0) {
-      localStorage.setItem('userData', JSON.stringify({ userId: r.data.user_id, token: r.data.token, email }));
-      startRoblox();
+  localStorage.setItem('userData', JSON.stringify({
+    userId: r.data.user_id,
+    token: r.data.token,
+    email
+  }));
+
+  document.getElementById('login-screen').style.display = 'none';
+  document.getElementById('splash').style.display = 'flex';
+
+  location.reload();
     } else {
       errEl.textContent = r.message || 'Login failed.';
       btn.textContent = 'Sign In'; btn.disabled = false;
