@@ -19,7 +19,7 @@ html,body{background:#1a0c04!important;margin:0}
 
 
 <style id="run-css">
-body,html{margin:0;background:#000;height:100%}.container{position:relative;width:100%;height:100%}.container.has-a-div{padding:0 180px 120px 180px;box-sizing:border-box}.container.hide-vertical{padding:120px 0 120px 0!important;box-sizing:border-box}*{-webkit-touch-callout:none;-webkit-user-select:none;-khtml-user-select:none;-moz-user-select:none;-ms-user-select:none;user-select:none}.rotate{transform:rotate(90deg);transform-origin:28.1% 50%}.spinner{width:60px;height:60px;border-radius:50%;background:conic-gradient(rgba(255,255,255,0),rgba(255,255,255,0),rgba(255,255,255,.5),#fff);mask-image:radial-gradient(circle,rgba(0,0,0,0) 58%,#000 59%);animation:spin 1s linear infinite}@keyframes spin{0%{transform:rotate(0)}100%{transform:rotate(360deg)}}.loading{width:100vw;height:100vh;background:#1a0c04;z-index:9999;pointer-events:auto}.run-spinner{width:44px;height:44px;border:3px solid rgba(240,200,140,.12);border-top-color:#c0622f;border-radius:50%;animation:spin2 0.8s linear infinite}@keyframes spin2{to{transform:rotate(360deg)}}.a-div-vertical{min-height:600px;width:300px;background:#26252b;position:fixed;z-index:9996;top:10px;overflow:hidden;display:flex;flex-flow:column;align-items:center}.a-div-horizontal{left:50%;transform:translateX(-50%);height:100px;min-width:720px;background:#26252b;position:fixed;z-index:9996;overflow:hidden;display:flex;justify-content:center;align-items:center}.a-div-placeholder{white-space:pre-line;word-break:break-word;width:100%;position:absolute;transform:translateY(-50%);top:50%;padding:0 1rem;box-sizing:border-box;text-align:center;font-size:1rem;z-index:-1;color:#929295}.yellow{color:#ffeb00!important}.red{color:#fc4a5e!important}.green{color:#6cff00!important}#remote-video{width:100%;height:100%;object-fit:fill}.video{filter:contrast(1.06) saturate(1.06)}.startGame{display:none}#canvasCoc{width:100%;height:100%;position:absolute;top:0;left:0;z-index:899}.game{position:relative;height:100%;overflow:hidden;display:flex;justify-content:center;align-items:center}.input-div{height:3rem;position:fixed;width:600px;right:0;left:0;margin:auto;pointer-events:auto;z-index:99998}.input-div_input{display:block;width:100%;height:100%;outline:0;border-radius:1.5rem;padding:0 6rem 0 1.5rem;font-size:1.4rem;box-sizing:border-box;position:relative;background:#fff;z-index:2;opacity:.7}.input-div_div{position:absolute;width:6rem;right:0;bottom:0;height:100%;display:flex;justify-content:center;align-items:center;z-index:3}.input-div_div_button{background-color:#7b6cc4;width:4rem;height:1.8rem;border:0;border-radius:.9rem;opacity:1;cursor:pointer}.swal2-container{z-index:99999;position:fixed;top:0;left:0;width:100%;height:100%}.keyboard{text-align:center;position:fixed;width:100%;height:100%;z-index:999;margin:auto}.keyboard-no-pointer{pointer-events:none}.keyboard-key{position:absolute;backdrop-filter:blur(2px);font-size:.6rem;color:#fff;user-select:none;touch-action:none;transition:transform 80ms,box-shadow 80ms}.keyboard-key-remove{position:absolute;height:16px;width:16px;color:#fff;top:-16px;right:-16px;display:flex;justify-content:center;align-items:center;border-radius:50%;cursor:pointer}.keyboard-key-text{cursor:grab;background:linear-gradient(to top,rgba(92,109,130,.7),rgba(60,70,81,.7));border-radius:50%}.keyboard-key-small{transform:translate(-50%,50%);border-radius:50%;height:1.6rem;width:1.6rem;line-height:1.6rem;display:flex;align-items:center;justify-content:center}.keyboard-key-large{border-radius:1rem;height:2rem;width:4rem;line-height:2rem}.keyboard-key-press{background-color:transparent!important}.keyboard-lock{opacity:.6;text-align:center;position:absolute;top:10px;left:50%;transform:translateX(-50%);font-size:12px;border-radius:1.1rem;height:2.2rem;line-height:2.2rem;background-color:rgba(0,0,0,.4);padding:0 1.1rem;backdrop-filter:blur(10px);color:#fff;border:1px #fff solid}.keyboard-editor{position:absolute;top:10px;left:50%;transform:translateX(-50%);font-size:12px;padding:0 1.1rem;display:flex;gap:2rem}.editor-btn{height:2.2rem;line-height:2.2rem;width:6.5rem;border-radius:1.1rem;cursor:pointer;color:#fff;font-size:1rem;text-align:center;display:inline-block}.layout-btn select{width:100%;height:100%;padding-left:10px;border:none;outline:0;font-size:1rem;background:#5a6c78;color:#fff}.reset-btn{background:linear-gradient(145deg,#5a6c78,#3f4f5b)}.add-key-btn{background:linear-gradient(145deg,#47537a,#5c6ac4)}.done-btn{background:linear-gradient(145deg,#5c6ac4,#8fa0ff)}.l-rocker{transform:translate(-50%,50%);position:absolute;cursor:grab;width:150px;height:150px;background-color:rgba(0,0,0,.1);border-radius:50%}.l-rocker-key{position:absolute;background:linear-gradient(to top,rgba(92,109,130,.7),rgba(60,70,81,.7));backdrop-filter:blur(2px);font-size:.6rem;color:#fff}.l-rocker-key-small{transform:translate(-50%,50%);border-radius:50%;height:1.6rem;width:1.6rem;line-height:1.6rem}.ping{display:none!important}#floating-ball{display:flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:50%;position:fixed;cursor:grab;z-index:9998;overflow:hidden;background:rgba(255,255,255,.9);box-shadow:0 2px 8px rgba(0,0,0,.2)}.menu{width:100%;height:100%;position:fixed;left:0;top:0;z-index:9998}.sidebar-overlay{position:fixed;top:0;left:0;width:100%;height:100%;background-color:rgba(0,0,0,.5);z-index:3;display:flex;justify-content:flex-end;align-items:center}.sidebar{overflow:hidden;height:100%;width:300px;background-color:#232830;position:absolute;left:-300px;top:0;z-index:4;transition:transform .3s ease;display:flex;flex-direction:column;gap:.5rem;justify-content:center}.sidebar-open{transform:translateX(100%);transition:all .2s ease}.sidebar-button{display:flex;justify-content:space-between;align-content:center;height:3.5rem;box-sizing:border-box;text-align:left;width:100%;padding:0 1rem;border:none;background:0 0;color:#a1a1aa;font-size:1rem}.sidebar-button-btn{margin:auto 0;background-color:#3b4463;border:1px #818cf8 solid;width:4rem;text-align:center;height:2rem;line-height:2rem;border-radius:1rem;color:#fff;cursor:pointer}.switch{margin:auto 0;position:relative;display:inline-block;width:50px;height:24px}.switch input{opacity:0;width:0;height:0}.slider{position:absolute;cursor:pointer;top:0;left:0;right:0;bottom:0;background-color:#42505b;transition:.3s;border-radius:24px}.slider::before{position:absolute;content:"";height:18px;width:18px;left:3px;bottom:3px;background-color:#717274;transition:.3s;border-radius:50%}input:checked+.slider{background-color:#818cf8}input:checked+.slider::before{background-color:#fff;transform:translateX(26px)}.reward-btn{z-index:9999;font-size:14px;display:flex;justify-content:space-between;align-items:center;color:#fff;opacity:1;border-radius:17px;background:#3b4563;padding:9px 15px;border:none;cursor:pointer}
+body,html{margin:0;background:#000;height:100%}.container{position:relative;width:100%;height:100%}.container.has-a-div{padding:0 180px 120px 180px;box-sizing:border-box}.container.hide-vertical{padding:120px 0 120px 0!important;box-sizing:border-box}*{-webkit-touch-callout:none;-webkit-user-select:none;-khtml-user-select:none;-moz-user-select:none;-ms-user-select:none;user-select:none}.rotate{transform:rotate(90deg);transform-origin:28.1% 50%}.spinner{width:60px;height:60px;border-radius:50%;background:conic-gradient(rgba(255,255,255,0),rgba(255,255,255,0),rgba(255,255,255,.5),#fff);mask-image:radial-gradient(circle,rgba(0,0,0,0) 58%,#000 59%);animation:spin 1s linear infinite}@keyframes spin{0%{transform:rotate(0)}100%{transform:rotate(360deg)}}.loading{width:100vw;height:100vh;background:#1a0c04;z-index:9999;pointer-events:auto}.run-spinner{width:44px;height:44px;border:3px solid rgba(240,200,140,.12);border-top-color:#c0622f;border-radius:50%;animation:spin2 0.8s linear infinite}@keyframes spin2{to{transform:rotate(360deg)}}.a-div-vertical{min-height:600px;width:300px;background:#26252b;position:fixed;z-index:9996;top:10px;overflow:hidden;display:flex;flex-flow:column;align-items:center}.a-div-horizontal{left:50%;transform:translateX(-50%);height:100px;min-width:720px;background:#26252b;position:fixed;z-index:9996;overflow:hidden;display:flex;justify-content:center;align-items:center}.a-div-placeholder{white-space:pre-line;word-break:break-word;width:100%;position:absolute;transform:translateY(-50%);top:50%;padding:0 1rem;box-sizing:border-box;text-align:center;font-size:1rem;z-index:-1;color:#929295}.yellow{color:#ffeb00!important}.red{color:#fc4a5e!important}.green{color:#6cff00!important}#remote-video{width:100%;height:100%;object-fit:fill}.video{filter:contrast(1.06) saturate(1.06)}.startGame{display:none}#canvasCoc{width:100%;height:100%;position:absolute;top:0;left:0;z-index:899}.game{position:relative;height:100%;overflow:hidden;display:flex;justify-content:center;align-items:center}.input-div{height:3rem;position:fixed;width:600px;right:0;left:0;margin:auto;pointer-events:auto;z-index:99998}.input-div_input{display:block;width:100%;height:100%;outline:0;border-radius:1.5rem;padding:0 6rem 0 1.5rem;font-size:1.4rem;box-sizing:border-box;position:relative;background:#fff;z-index:2;opacity:.7}.input-div_div{position:absolute;width:6rem;right:0;bottom:0;height:100%;display:flex;justify-content:center;align-items:center;z-index:3}.input-div_div_button{background-color:#7b6cc4;width:4rem;height:1.8rem;border:0;border-radius:.9rem;opacity:1;cursor:pointer}.swal2-container{z-index:99999;position:fixed;top:0;left:0;width:100%;height:100%}.keyboard{text-align:center;position:fixed;width:100%;height:100%;z-index:999;margin:auto}.keyboard-no-pointer{pointer-events:none}.keyboard-key{position:absolute;backdrop-filter:blur(2px);font-size:.6rem;color:#fff;user-select:none;touch-action:none;transition:transform 80ms,box-shadow 80ms}.keyboard-key-remove{position:absolute;height:16px;width:16px;color:#fff;top:-16px;right:-16px;display:flex;justify-content:center;align-items:center;border-radius:50%;cursor:pointer}.keyboard-key-text{cursor:grab;background:linear-gradient(to top,rgba(92,109,130,.7),rgba(60,70,81,.7));border-radius:50%}.keyboard-key-small{transform:translate(-50%,50%);border-radius:50%;height:1.6rem;width:1.6rem;line-height:1.6rem;display:flex;align-items:center;justify-content:center}.keyboard-key-large{border-radius:1rem;height:2rem;width:4rem;line-height:2rem}.keyboard-key-press{background-color:transparent!important}.keyboard-lock{opacity:.6;text-align:center;position:absolute;top:10px;left:50%;transform:translateX(-50%);font-size:12px;border-radius:1.1rem;height:2.2rem;line-height:2.2rem;background-color:rgba(0,0,0,.4);padding:0 1.1rem;backdrop-filter:blur(10px);color:#fff;border:1px #fff solid}.keyboard-editor{position:absolute;top:10px;left:50%;transform:translateX(-50%);font-size:12px;padding:0 1.1rem;display:flex;gap:2rem}.editor-btn{height:2.2rem;line-height:2.2rem;width:6.5rem;border-radius:1.1rem;cursor:pointer;color:#fff;font-size:1rem;text-align:center;display:inline-block}.layout-btn select{width:100%;height:100%;padding-left:10px;border:none;outline:0;font-size:1rem;background:#5a6c78;color:#fff}.reset-btn{background:linear-gradient(145deg,#5a6c78,#3f4f5b)}.add-key-btn{background:linear-gradient(145deg,#47537a,#5c6ac4)}.done-btn{background:linear-gradient(145deg,#5c6ac4,#8fa0ff)}.l-rocker{transform:translate(-50%,50%);position:absolute;cursor:grab;width:150px;height:150px;background-color:rgba(0,0,0,.1);border-radius:50%}.l-rocker-key{position:absolute;background:linear-gradient(to top,rgba(92,109,130,.7),rgba(60,70,81,.7));backdrop-filter:blur(2px);font-size:.6rem;color:#fff}.l-rocker-key-small{transform:translate(-50%,50%);border-radius:50%;height:1.6rem;width:1.6rem;line-height:1.6rem}.ping{display:none!important}#floating-ball{display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:14px;position:fixed;cursor:grab;z-index:9998;overflow:hidden;background:rgba(26,12,4,.35);border:2px solid rgba(255,235,200,.55);backdrop-filter:blur(10px);box-shadow:0 2px 10px rgba(0,0,0,.25)}#floating-ball .fb-rat{font-size:inherit;line-height:1;pointer-events:none;filter:drop-shadow(0 1px 2px rgba(0,0,0,.4))}.menu{width:100%;height:100%;position:fixed;left:0;top:0;z-index:9998}.sidebar-overlay{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(10,4,0,.55);backdrop-filter:blur(3px);z-index:3}.sidebar{height:100%;width:340px;background:linear-gradient(180deg,rgba(26,12,4,.97),rgba(18,8,2,.97));border-right:1px solid rgba(255,235,200,.14);position:absolute;left:-340px;top:0;z-index:4;transition:transform .3s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column;gap:14px;padding:22px 18px;box-sizing:border-box;overflow-y:auto;scrollbar-width:none;-ms-overflow-style:none;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}.sidebar::-webkit-scrollbar{width:0;height:0;display:none}.sidebar-open{transform:translateX(100%)}.sb-head{display:flex;align-items:center;gap:14px;flex:none;margin-bottom:10px}.sb-rat{width:54px;height:54px;border-radius:16px;border:2px solid rgba(255,235,200,.5);background:rgba(255,235,200,.06);display:flex;align-items:center;justify-content:center;font-size:30px;flex:none;cursor:pointer;transition:background .15s,border-color .15s}.sb-rat:hover{background:rgba(255,235,200,.12);border-color:rgba(255,235,200,.7)}.sb-title{font-size:38px;font-weight:900;letter-spacing:-.02em;line-height:1.05;background:linear-gradient(135deg,#ffd9b0,#f0a060);-webkit-background-clip:text;background-clip:text;color:transparent}.sb-quality{display:flex;align-items:center;justify-content:space-between;background:rgba(255,235,200,.05);border:1px solid rgba(255,235,200,.12);border-radius:14px;padding:12px 16px;flex:none}.sb-quality span{font-size:13px;font-weight:600;color:rgba(240,224,200,.85)}.sb-quality select{background:#2a160a;border:1px solid rgba(255,235,200,.2);color:#f0e0c8;height:2rem;border-radius:10px;padding:0 8px;font-size:13px;outline:0;font-family:inherit}.sb-tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}.sb-tile{background:rgba(255,235,200,.05);border:1px solid rgba(255,235,200,.12);border-radius:14px;padding:13px 8px;text-align:center;cursor:pointer;color:rgba(240,224,200,.8);font-size:12px;font-weight:700;transition:background .15s,border-color .15s,color .15s}.sb-tile:hover{background:rgba(255,235,200,.1);color:#f0e0c8;border-color:rgba(255,235,200,.25)}.sb-tile.on{background:rgba(192,98,47,.22);border-color:rgba(192,98,47,.5);color:#f0a060}.sb-tile .ti{display:block;font-size:19px;margin-bottom:5px;color:#f0a060}.sb-slider{background:rgba(255,235,200,.05);border:1px solid rgba(255,235,200,.12);border-radius:14px;padding:12px 16px;display:flex;flex-direction:column;gap:8px;flex:none}.sb-slider .row{display:flex;justify-content:space-between;font-size:12.5px;font-weight:600;color:rgba(240,224,200,.8)}.sb-slider input[type=range]{width:100%;accent-color:#c0622f}.sb-bottom{display:grid;grid-template-columns:1fr 1fr;gap:10px;flex:none}.sb-stat{background:rgba(255,235,200,.05);border:1px solid rgba(255,235,200,.12);border-radius:14px;padding:10px 12px;text-align:center}.sb-stat .k{font-size:9.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:rgba(240,210,170,.45)}.sb-stat .v{font-size:15px;font-weight:800;color:#f0e0c8;margin-top:3px}#real-time-left{color:#ffb27a}.sb-remove{margin-top:auto;text-align:center;font-size:11.5px;color:#fc4a5e;opacity:.75;cursor:pointer;background:none;border:none;width:100%;padding:6px 0 2px;font-family:inherit;flex:none}.sb-remove:hover{opacity:1}.reward-btn{z-index:9999;font-size:14px;display:flex;justify-content:space-between;align-items:center;color:#fff;opacity:1;border-radius:17px;background:#3b4563;padding:9px 15px;border:none;cursor:pointer}
 /* login */
 #login-screen{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;padding:24px;background:#1a0c04;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;position:fixed;inset:0;z-index:10000}
 #form-box{width:90%;max-width:340px;background:rgba(255,235,200,.06);border:1px solid rgba(255,235,200,.14);border-radius:16px;padding:32px 28px;display:flex;flex-direction:column;gap:12px;box-shadow:0 2px 16px rgba(0,0,0,.06)}
@@ -127,6 +127,20 @@ gtag('config', 'G-Q30NXCCZNN');
 #splash-bar-wrap{width:220px;height:7px;background:rgba(255,235,200,.12)}
 #splash-bar{background:linear-gradient(90deg,#c0622f,#ffcf9a)}
 #splash-msg{font-size:13px;color:rgba(240,210,170,.6);letter-spacing:.02em}
+/* second loader */
+#loading{position:relative}
+#loading-art{position:absolute;inset:-60px;background-size:cover;background-position:center;background-repeat:no-repeat;filter:blur(38px) saturate(1.35) brightness(.8);transform:scale(1.25);z-index:0}
+#loading-shade{position:absolute;inset:0;background:radial-gradient(120% 90% at 50% 8%,rgba(20,10,4,.2),rgba(20,10,4,.9) 75%);z-index:1}
+.ld-card{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;width:min(360px,86vw);gap:13px;padding:30px 28px 24px;background:rgba(16,8,2,.55);border:1px solid rgba(255,235,200,.14);border-radius:24px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 24px 70px rgba(0,0,0,.5);text-align:center;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;animation:ld-in .4s cubic-bezier(.2,.7,.2,1)}
+@keyframes ld-in{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
+#run-game-icon{width:84px!important;height:84px!important;border-radius:22px;box-shadow:0 10px 30px rgba(0,0,0,.45);border:1px solid rgba(255,235,200,.2)}
+#run-game-name{font-size:25px;font-weight:900;letter-spacing:-.02em;line-height:1.15;color:#f0e0c8;max-width:100%}
+#step-msg{font-size:13.5px;font-weight:600;color:rgba(240,224,200,.85);min-height:20px}
+#load-tip{font-size:12px;color:rgba(240,210,170,.5);min-height:16px;font-style:italic;transition:opacity .3s ease}
+.ld-bar{width:100%;height:7px;border-radius:99px;background:rgba(255,235,200,.12);overflow:hidden}
+#run-progress-bar{height:100%;width:0%;background:linear-gradient(90deg,#c0622f,#f0a060);border-radius:99px;transition:width .4s ease}
+.ld-back{margin-top:4px;background:rgba(255,235,200,.07);border:1px solid rgba(255,235,200,.16);color:rgba(240,224,200,.7);padding:10px 30px;border-radius:14px;cursor:pointer;font-size:13px;font-weight:700;font-family:inherit;transition:background .2s,transform .15s}
+.ld-back:hover{background:rgba(255,235,200,.14);transform:translateY(-1px)}
 </style>
 </head>
 <body style="height:100%!important">
@@ -193,30 +207,51 @@ gtag('config', 'G-Q30NXCCZNN');
 <div style="visibility:hidden;height:100%;position:fixed;inset:0" id="app">
   <div class="container" ref="containerDiv">
     <div id="floating-ball" ref="floating-ball" class="floating-ball" v-show="!openMenu"
-         :style="{ left: ballPosition.x + 'px', top: ballPosition.y + 'px' }"
+         :style="{ left: ballPosition.x + 'px', top: ballPosition.y + 'px', width: (44*menuBtnSize)+'px', height: (44*menuBtnSize)+'px', borderRadius: (14*menuBtnSize)+'px', fontSize: (24*menuBtnSize)+'px' }"
          style="visibility:hidden"
          @mousedown.prevent="ballStart" @touchstart.prevent="ballStart">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2" stroke-linecap="round"
-           :style="{ transform: iconRotate ? 'rotate(90deg)' : 'none' }">
-        <line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>
-      </svg>
+      <span class="fb-rat">🐀</span>
     </div>
     <div id="menu" class="menu" :style="{'pointer-events': openMenu? 'auto' : 'none'}">
       <div v-if="openMenu" class="sidebar-overlay" @click="openMenu = false"></div>
       <div class="sidebar" :class="{'sidebar-open':openMenu}">
-        <div class="sidebar-button"><div style="margin:auto 0">Streaming Quality</div><div style="display:flex;align-items:center"><select style="background:#42505b;color:#fff;height:2rem;width:4rem;border-radius:4px;border:none" v-model="quality" @change="changeQuality(quality)"><option value="HD">HD</option><option value="SD">SD</option><option value="LD">LD</option><option value="ULD">ULD</option></select></div></div>
-        <div class="sidebar-button"><div style="margin:auto 0">Full Screen</div><label class="switch"><input type="checkbox" v-model="isFullScreen" @change="{}"> <span class="slider"></span></label></div>
-        <div class="sidebar-button"><div style="margin:auto 0">Page Orientation</div><div class="sidebar-button-btn" @click="isRotateScreen=!isRotateScreen">↻</div></div>
-        <div class="sidebar-button"><div style="margin:auto 0">Rotate Game</div><div class="sidebar-button-btn" @click="rotateScreenDC()">↻</div></div>
-        <div class="sidebar-button"><div style="margin:auto 0">In-Game back button</div><div class="sidebar-button-btn" @click="sendDataChannelMessage('keycode>4')">Back</div></div>
-        <div class="sidebar-button"><div style="margin:auto 0">Restart App</div><div class="sidebar-button-btn" @click="sendDataChannelMessage('game>restart')">Restart</div></div>
-        <template v-if="supportPointerLock">
-          <div class="sidebar-button"><div style="margin:auto 0">Mouse Sensitivity [{{mouseSensitivity}}]</div><input type="range" style="max-width:50px;margin-top:4px" v-model="mouseSensitivity" min="0.5" max="2" step="0.1" @change="{}"></div>
-        </template>
-        <div class="sidebar-button"><div style="margin:auto 0;display:flex;align-items:start">Local Keyboard</div><label class="switch"><input type="checkbox" v-model="remoteIME" @change="{changeIME()}"> <span class="slider"></span></label></div>
-        <div class="sidebar-button" style="pointer-events:none;opacity:0.7"><div style="margin:auto 0">Delay</div><div style="background:#1a1f27;border:1px solid #42505b;border-radius:1rem;padding:0 1rem;height:2rem;line-height:2rem;color:#a1a1aa;font-size:0.9rem;min-width:4rem;text-align:center">{{dataChannelDelay}}ms</div></div>
-        <div class="sidebar-button" style="pointer-events:none;opacity:0.7"><div style="margin:auto 0">Real Time Left</div><div id="real-time-left" style="background:#1a1f27;border:1px solid #42505b;border-radius:1rem;padding:0 1rem;height:2rem;line-height:2rem;color:#ffb27a;font-size:0.9rem;min-width:4rem;text-align:center">—</div></div>
-        <div class="sidebar-button"><div style="margin:auto 0;color:#fc4a5e">Remove Menu Button</div><div class="sidebar-button-btn" style="background:#3b1a1a;border-color:#fc4a5e;color:#fc4a5e" @click="openMenu=false;$nextTick(()=>{document.getElementById('floating-ball').style.display='none'})">Remove</div></div>
+        <div class="sb-head">
+          <div class="sb-rat" @click="openMenu=false" title="Close menu">🐀</div>
+          <div class="sb-title">Rat Cloud</div>
+        </div>
+
+        <div class="sb-quality">
+          <span>Streaming Quality</span>
+          <select v-model="quality" @change="changeQuality(quality)">
+            <option value="HD">HD</option><option value="SD">SD</option><option value="LD">LD</option><option value="ULD">ULD</option>
+          </select>
+        </div>
+
+        <div class="sb-tiles">
+          <div class="sb-tile" @click="isRotateScreen=!isRotateScreen"><span class="ti">📱</span>Page Orientation</div>
+          <div class="sb-tile" @click="rotateScreenDC()"><span class="ti">🔄</span>Rotate Game</div>
+          <div class="sb-tile" :class="{on:isFullScreen}" @click="isFullScreen=!isFullScreen"><span class="ti">⛶</span>Full Screen</div>
+          <div class="sb-tile" :class="{on:remoteIME}" @click="remoteIME=!remoteIME;changeIME()"><span class="ti">⌨️</span>Local Keyboard</div>
+          <div class="sb-tile" @click="sendDataChannelMessage('keycode>4')"><span class="ti">↩️</span>In-Game Back</div>
+          <div class="sb-tile" @click="sendDataChannelMessage('game>restart')"><span class="ti">🔁</span>Restart App</div>
+        </div>
+
+        <div v-if="supportPointerLock" class="sb-slider">
+          <div class="row"><span>Mouse Sensitivity</span><span>{{mouseSensitivity}}</span></div>
+          <input type="range" v-model="mouseSensitivity" min="0.5" max="2" step="0.1" @change="{}">
+        </div>
+
+        <div class="sb-slider">
+          <div class="row"><span>Menu Button Size</span><span>{{menuBtnSize}}</span></div>
+          <input type="range" v-model="menuBtnSize" min="0.5" max="2" step="0.05" @input="saveMenuBtnSize()">
+        </div>
+
+        <div class="sb-bottom">
+          <div class="sb-stat"><div class="k">Delay</div><div class="v">{{dataChannelDelay}}ms</div></div>
+          <div class="sb-stat"><div class="k">Real Time Left</div><div class="v" id="real-time-left">—</div></div>
+        </div>
+
+        <button class="sb-remove" @click="openMenu=false;$nextTick(()=>{document.getElementById('floating-ball').style.display='none'})">Remove menu button</button>
       </div>
     </div>
     <div class="game" ref="gameDiv" id="gameWrapper">
@@ -234,25 +269,17 @@ gtag('config', 'G-Q30NXCCZNN');
     <div class="ping" id="ping" v-show="showPing">
       <div style="width:32px;text-align:center" :class="{green: dataChannelDelay<=250, yellow: dataChannelDelay>250&&dataChannelDelay<=500, red: dataChannelDelay>500}">{{dataChannelDelay}}ms</div>
     </div>
-    <div id="loading" class="loading" style="position:fixed;left:0;top:0;pointer-events:none;background:#1a0c04;width:100vw;height:100vh;z-index:9999;display:flex;align-items:center;justify-content:center">
-      <div style="display:flex;flex-direction:column;align-items:center;width:80%;max-width:320px;gap:20px;font-family:-apple-system,BlinkMacSystemFont,sans-serif;text-align:center">
-        <img id="run-game-icon" src="" alt="" style="width:80px;height:80px;border-radius:20px;box-shadow:0 4px 16px rgba(0,0,0,.15);display:none"/>
+    <div id="loading" class="loading" style="position:fixed;left:0;top:0;pointer-events:auto;background:#1a0c04;width:100vw;height:100vh;z-index:9999;display:flex;align-items:center;justify-content:center;overflow:hidden">
+      <div id="loading-art"></div>
+      <div id="loading-shade"></div>
+      <div class="ld-card">
+        <img id="run-game-icon" src="" alt="" style="display:none"/>
+        <div id="run-game-name"></div>
         <div class="run-spinner"></div>
-        <div id="step-msg" style="font-size:14px;color:#f0e0c8;font-weight:500;min-height:20px"></div>
-        <div id="queue-info" style="display:none;flex-direction:column;gap:6px;width:100%">
-          <div style="display:flex;justify-content:space-between;background:rgba(255,235,200,.06);border:1px solid rgba(255,235,200,.12);border-radius:12px;padding:10px 16px">
-            <span style="font-size:12px;color:rgba(240,200,140,.5);text-transform:uppercase;font-weight:700;letter-spacing:.08em">Your place in queue</span>
-            <span id="queue-pos-display" style="font-size:16px;color:#f0e0c8;font-weight:800">—</span>
-          </div>
-          <div style="display:flex;justify-content:space-between;background:rgba(255,235,200,.06);border:1px solid rgba(255,235,200,.12);border-radius:12px;padding:10px 16px">
-            <span style="font-size:12px;color:rgba(240,200,140,.5);text-transform:uppercase;font-weight:700;letter-spacing:.08em">Estimated time</span>
-            <span id="queue-time-display" style="font-size:16px;color:#f0a060;font-weight:800">—</span>
-          </div>
-        </div>
-        <div style="width:100%;background:rgba(255,235,200,.1);border-radius:99px;height:6px;overflow:hidden">
-          <div id="run-progress-bar" style="height:100%;width:0%;background:linear-gradient(90deg,#c0622f,#f0a060);border-radius:99px;transition:width .4s ease"></div>
-        </div>
-        <button onclick="window.location.reload()" style="background:none;border:1px solid rgba(255,235,200,.2);color:rgba(240,224,200,.6);padding:6px 18px;border-radius:20px;cursor:pointer;font-size:13px;font-family:inherit"> Back</button>
+        <div id="step-msg"></div>
+        <div id="load-tip"></div>
+        <div class="ld-bar"><div id="run-progress-bar"></div></div>
+        <button class="ld-back" onclick="_loaderBack()">&larr; Log out</button>
       </div>
     </div>
     <div class="startGame" v-show="showPlayBtn" style="width:100%;height:100%;position:fixed;left:0;top:0;pointer-events:auto;z-index:999998;display:flex;justify-content:center;align-items:center;background:#000">
@@ -351,7 +378,7 @@ window.__AppData = {
   codec:params.get("codec"),coordinatorUrl:params.get("coor_url"),coordinatorCloudfront:params.get("coor_cloudfront")||"",coordinatorTunnel:params.get("coor_tunnel")||"",androidInstanceId:params.get("android_instance_id")||"",bitRate:params.get("bit_rate")||0,showDataChannelMsg:"true"===params.get("show_datachannel_msg"),noTime:!1,
   videoHeight:nenly_screen_height,videoWidth:nenly_screen_width,screenHeight:nenly_screen_height,screenWidth:nenly_screen_width,maxScreenWidth:1280,dataChannel:null,remoteStream:null,pc:null,
   pcConfiguration:{iceServers:[{urls:"stun:stun.nenly.cn:53006"},{urls:"stun:stun.l.google.com:19302"}],bundlePolicy:"max-bundle",rtcpMuxPolicy:"require"},
-  rotation:0,rotate:!1,isHorizontal:!1,direction:2,enableTouch:!0,showPlayBtn:!1,isRotate:!1,dataChannelStartTimestamp:0,dataChannelDelay:0,showPing:!0,getout:!1,openPageTime:0,loadingDoneTime:0,streamingConnectedTime:0,sessionFirstScreenWidth:0,sessionFirstScreenHeight:0,steps:[],sendResizeJob:null,resizeCount:0,videoStats:null,sendCount:0,podName:"",sendStartGame:!1,clientRegisterTimer:null,muteBtn:"toggleVideo>on",lockMouseTimer:null,cursorHide:!1,cursorLock:!1,lastKeyDownCode:0,lastKeyDownTime:0,exitingPointerLock:!1,keyDownMap:{},timeDiff:0,resizeGamePad:!1,alwaysSendMove:"true"===params.get("always_send_move"),codec_type:params.get("codec_type")||0,currentGameConfig:{},touchIdMap:new Map,touchCounter:11,showKeyboard:!0,isEditKeyboard:!1,dRadius:120,dStep:4,supportLeftRocker:!1,center:{x:0,y:0},leftRockerStart:!1,leftRockerEnd:!0,leftRockerPosition:{x:0,y:0},leftRockerPressedKeys:{},leftRockerRandom:{x:0,y:0},supportRightRocker:!1,rightRockerStart:!1,rightRockerEnd:!0,rightRockerPosition:{x:0,y:0},rightRockerPressedKeys:{},supportRightClick:!1,dEyeCenter:{x:0,y:0},dEyePosition:{x:0,y:0},dEyeRadius:350,startTime:null,liveTimeSet:[],gameConfig:{},moveX:0,moveY:0,pointerLockStart:!1,resetMoveTimer:null,scaleValue:1,ballDragging:!1,ballPosition:{x:0,y:document.documentElement.clientHeight/2},openMenu:!1,isFullScreen:!1,isRotateScreen:!1,podLocale:0,androidInstance:{},checkGame:null,supportPointerLock:!1,lastMoveEvent:null,sendMove:!1,mouseSensitivity:1,iconRotate:!1,keyRotate:!1,oldOffer:null,oldAnswer:null,editLeftPosition:!1,utcDate:"",joinRoomTimer:null,joinRoomCount:0,selectLayout:"",defaultKeyboard:null,defaultCenter:null,showADiv:!1,loadADiv:!1,_adsDisabled:!0,adPlaceholder:"",hideVertical:!1,isBlocked:!1,unlimitUser:!1,initOrientation:3,adBlockTimer:null,syncAccelerate:"",syncRotate:"",isRewardVideoReady:!1,allSecLeft:0,playGptReward:!1,rewardAdPass:!1,loadingProgress:0,showLoadingProgress:0,showLoadingADiv:!1,initShowLoadingADiv:!1,loadingVideoStatus:0,apiHostUrl:"",selectWsUrl:""
+  rotation:0,rotate:!1,isHorizontal:!1,direction:2,enableTouch:!0,showPlayBtn:!1,isRotate:!1,dataChannelStartTimestamp:0,dataChannelDelay:0,showPing:!0,getout:!1,openPageTime:0,loadingDoneTime:0,streamingConnectedTime:0,sessionFirstScreenWidth:0,sessionFirstScreenHeight:0,steps:[],sendResizeJob:null,resizeCount:0,videoStats:null,sendCount:0,podName:"",sendStartGame:!1,clientRegisterTimer:null,muteBtn:"toggleVideo>on",lockMouseTimer:null,cursorHide:!1,cursorLock:!1,lastKeyDownCode:0,lastKeyDownTime:0,exitingPointerLock:!1,keyDownMap:{},timeDiff:0,resizeGamePad:!1,alwaysSendMove:"true"===params.get("always_send_move"),codec_type:params.get("codec_type")||0,currentGameConfig:{},touchIdMap:new Map,touchCounter:11,showKeyboard:!0,isEditKeyboard:!1,dRadius:120,dStep:4,supportLeftRocker:!1,center:{x:0,y:0},leftRockerStart:!1,leftRockerEnd:!0,leftRockerPosition:{x:0,y:0},leftRockerPressedKeys:{},leftRockerRandom:{x:0,y:0},supportRightRocker:!1,rightRockerStart:!1,rightRockerEnd:!0,rightRockerPosition:{x:0,y:0},rightRockerPressedKeys:{},supportRightClick:!1,dEyeCenter:{x:0,y:0},dEyePosition:{x:0,y:0},dEyeRadius:350,startTime:null,liveTimeSet:[],gameConfig:{},moveX:0,moveY:0,pointerLockStart:!1,resetMoveTimer:null,scaleValue:1,ballDragging:!1,ballPosition:{x:0,y:document.documentElement.clientHeight/2},openMenu:!1,isFullScreen:!1,isRotateScreen:!1,podLocale:0,androidInstance:{},checkGame:null,supportPointerLock:!1,lastMoveEvent:null,sendMove:!1,mouseSensitivity:1,menuBtnSize:(function(){try{var v=parseFloat(localStorage.getItem('menuBtnSize'));return v&&v>=0.5&&v<=2?v:1}catch(e){return 1}})(),iconRotate:!1,keyRotate:!1,oldOffer:null,oldAnswer:null,editLeftPosition:!1,utcDate:"",joinRoomTimer:null,joinRoomCount:0,selectLayout:"",defaultKeyboard:null,defaultCenter:null,showADiv:!1,loadADiv:!1,_adsDisabled:!0,adPlaceholder:"",hideVertical:!1,isBlocked:!1,unlimitUser:!1,initOrientation:3,adBlockTimer:null,syncAccelerate:"",syncRotate:"",isRewardVideoReady:!1,allSecLeft:0,playGptReward:!1,rewardAdPass:!1,loadingProgress:0,showLoadingProgress:0,showLoadingADiv:!1,initShowLoadingADiv:!1,loadingVideoStatus:0,apiHostUrl:"",selectWsUrl:""
 };
 
 window.__keyToKeyCodeMap = keyToKeyCodeMap;
@@ -498,7 +525,9 @@ function _updateQueuePills(pos, estTime) {
 }
 
 function _hideQueueModal() {
-  // nothing to hide — pills stay in splash, splash gets hidden by normal flow
+  // pills live inside the splash; hide the splash so whatever's behind (login screen) shows
+  const splash = document.getElementById('splash');
+  if (splash) splash.style.display = 'none';
 }
 
 function _cancelQueue() {
@@ -507,6 +536,11 @@ function _cancelQueue() {
   document.getElementById('login-screen').style.display = '';
   const splash = document.getElementById('splash');
   if (splash) splash.style.display = 'none';
+}
+
+function _loaderBack() {
+  try { localStorage.removeItem('userData'); } catch(e){}
+  window.location.reload();
 }
 
 async function startRoblox() {
@@ -553,6 +587,16 @@ async function startRoblox() {
         _hideQueueModal();
         document.getElementById('login-screen').style.display = '';
         document.getElementById('login-error').textContent = cr.message || 'Could not start game.';
+        return true;
+      }
+
+      // Daily time exhausted — stop and tell the user
+      if (cr.code === 30003) {
+        clearInterval(_queueTimer);
+        _queueTimer = null;
+        _hideQueueModal();
+        document.getElementById('login-screen').style.display = '';
+        document.getElementById('login-error').textContent = 'Your daily time is up — come back tomorrow, or try another account.';
         return true;
       }
 
@@ -613,8 +657,36 @@ function bootApp(sid, token, email, userId) {
     'com.kitka.stumbleguys':'https://cloudmoon-1305370474.cos.ap-singapore.myqcloud.com/cloudgame-icon/icon_Stumble_Guys.webp',
     'com.mojang.minecraftedu':'https://cloudmoon-1305370474.cos.ap-singapore.myqcloud.com/cloudgame-icon/icon_Minecraft_Education.webp',
   };
+  const GAME_NAMES = {
+    'com.roblox.client':'Roblox','com.supercell.brawlstars':'Brawl Stars','com.android.chrome':'Chrome',
+    'com.supercell.clashroyale':'Clash Royale','com.zhiliaoapp.musically':'TikTok',
+    'com.ea.gp.fifamobile':'EA SPORTS FC Mobile','com.google.android.youtube':'YouTube','com.discord':'Discord',
+    'com.epicgames.fortnite':'Fortnite','com.innersloth.amongus':'Among Us',
+    'com.robtopx.geometryjumplite':'Geometry Dash','com.supercell.clashofclans':'Clash of Clans',
+    'com.block.juggle':'Block Blast','com.YSGame.MelonSandbox':'Melon Sandbox',
+    'com.Psyonix.RL':'Rocket League Sideswipe','com.dvloper.granny':'Granny','com.pinterest':'Pinterest',
+    'com.kitka.stumbleguys':'Stumble Guys','com.mojang.minecraftedu':'Minecraft Education'
+  };
+  const LOAD_TIPS = [
+    'Tip: drag the rat button anywhere you like.',
+    'Tip: open the rat menu for quality and controls.',
+    'Warming up the cloud phone for you…',
+    'Almost there — the stream is waking up.',
+    'Tip: lower streaming quality in the menu if it feels laggy.'
+  ];
   const img = document.getElementById('run-game-icon');
-  if (img) { img.src = ICONS[ROBLOX_PKG] || ('https://icon.horse/icon/' + ROBLOX_PKG); img.style.display = ''; }
+  const iconUrl = ICONS[ROBLOX_PKG] || ('https://icon.horse/icon/' + ROBLOX_PKG);
+  if (img) { img.src = iconUrl; img.style.display = ''; }
+  const nameEl = document.getElementById('run-game-name');
+  if (nameEl) nameEl.textContent = GAME_NAMES[ROBLOX_PKG] || ROBLOX_PKG.replace(/^com\./,'').replace(/[._]/g,' ').replace(/\b\w/g,c=>c.toUpperCase());
+  const art = document.getElementById('loading-art');
+  if (art) { try { art.style.backgroundImage = 'url("' + iconUrl + '")'; } catch(e){} }
+  const tipEl = document.getElementById('load-tip');
+  if (tipEl) {
+    let tipI = 0; tipEl.textContent = LOAD_TIPS[0];
+    if (window._loadTipTimer) clearInterval(window._loadTipTimer);
+    window._loadTipTimer = setInterval(() => { tipI = (tipI + 1) % LOAD_TIPS.length; tipEl.textContent = LOAD_TIPS[tipI]; }, 4000);
+  }
 
   document.getElementById('login-screen').style.display = 'none';
   const appEl = document.getElementById('app');
@@ -722,6 +794,7 @@ function bootApp(sid, token, email, userId) {
         if (_loadingRemoved) return;
         _loadingRemoved = true;
         setProgress(100);
+        if (window._loadTipTimer) { clearInterval(window._loadTipTimer); window._loadTipTimer = null; }
         try { removeLoading(); } catch(e){}
         const l = document.getElementById('loading');
         if (l) l.style.display = 'none';
@@ -861,6 +934,9 @@ function bootApp(sid, token, email, userId) {
           const serverNames = { '1': 'ðŸ‡ºðŸ‡¸ US East', '2': 'ðŸ‡ºðŸ‡¸ US West', '3': 'ðŸ‡ªðŸ‡º EU', '4': 'ðŸŒ Asia' };
           this.serverLabel = serverNames[val] || 'US East';
           this.serverDetected = true;
+        },
+        saveMenuBtnSize() {
+          try { localStorage.setItem('menuBtnSize', String(this.menuBtnSize)); } catch(e){}
         }
       }, AppMethods)
     });

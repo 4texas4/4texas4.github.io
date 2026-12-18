@@ -131,6 +131,29 @@
   #search:focus { border-color: rgba(224,132,74,0.9); box-shadow: 0 0 0 3px rgba(192,98,47,0.28), 0 6px 22px rgba(0,0,0,0.30); }
   #search::placeholder { color: rgba(240,224,200,0.62); font-weight: 500; }
 
+  /* Sort dropdown — right edge lines up with the search bar below it */
+  #sort-row {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 10px;
+  }
+  #sort-select {
+    padding: 9px 14px;
+    border-radius: 12px;
+    border: 1.5px solid rgba(224,132,74,0.45);
+    background: rgba(255,235,200,0.08);
+    color: #f6ead6;
+    font-size: 0.9rem;
+    font-weight: 600;
+    font-family: inherit;
+    outline: none;
+    cursor: pointer;
+    backdrop-filter: blur(10px);
+    transition: border-color 0.2s, background 0.2s;
+  }
+  #sort-select:hover { border-color: rgba(224,132,74,0.65); background: rgba(255,235,200,0.10); }
+  #sort-select option { background: #1a0f06; color: #f6ead6; }
+
   /* Grid */
   .game-grid {
     display: grid;
@@ -344,6 +367,13 @@
   </div>
 
   <div id="search-container">
+    <div id="sort-row">
+      <select id="sort-select" aria-label="Filter games">
+        <option value="all">All Games</option>
+        <option value="cloud">Cloud Games</option>
+        <option value="web">Web Games</option>
+      </select>
+    </div>
     <input type="text" id="search" placeholder="Search Games">
   </div>
 
@@ -494,6 +524,8 @@ ChatGPT, ../media/cloudimages/icon_ChatGPT.webp, ../app/cloud.html?game=com.open
   // ── REFS ──────────────────────────────────────────────────────────────────
   const grid     = document.getElementById('game-grid');
   const searchEl = document.getElementById('search');
+  const sortSel  = document.getElementById('sort-select');
+  const sortRow  = document.getElementById('sort-row');
   const titleEl  = document.getElementById('page-title');
   const btnGames = document.getElementById('btn-games');
   const btnTools = document.getElementById('btn-tools');
@@ -590,6 +622,13 @@ ChatGPT, ../media/cloudimages/icon_ChatGPT.webp, ../app/cloud.html?game=com.open
     if (_count >= _list.length && _io && _sentinel) _io.unobserve(_sentinel);
   }
 
+  function sortList(list) {
+    const v = sortSel ? sortSel.value : 'all';
+    if (v === 'cloud') return list.filter(g => g[3]);
+    if (v === 'web')   return list.filter(g => !g[3]);
+    return list;
+  }
+
   function renderList(list) {
     _list = list; _count = 0;
     grid.innerHTML = '';
@@ -599,7 +638,7 @@ ChatGPT, ../media/cloudimages/icon_ChatGPT.webp, ../app/cloud.html?game=com.open
       _sentinel.style.cssText = 'grid-column:1/-1;height:1px';
       _io = new IntersectionObserver(es => { if (es[0].isIntersecting) renderMore(); }, { rootMargin: '800px' });
     }
-    if (currentMode === 'games') grid.appendChild(makeRandomCard());
+    if (currentMode === 'games' && (!sortSel || sortSel.value === 'all')) grid.appendChild(makeRandomCard());
     grid.appendChild(_sentinel);
     renderMore();
     _io.observe(_sentinel);
@@ -637,7 +676,8 @@ ChatGPT, ../media/cloudimages/icon_ChatGPT.webp, ../app/cloud.html?game=com.open
     }
 
     window.parent.postMessage({ type: 'modeChange', mode }, '*');
-    renderList(currentList);
+    if (sortRow) sortRow.style.display = isTools ? 'none' : 'flex';
+    renderList(sortList(currentList));
   }
 
   function setMode(mode) { applyMode(mode, true); }
@@ -669,12 +709,17 @@ ChatGPT, ../media/cloudimages/icon_ChatGPT.webp, ../app/cloud.html?game=com.open
     return best <= tol ? 300 - best * 60 : -1; }
   searchEl.addEventListener('input', () => {
     const raw = searchEl.value.trim();
-    if (!raw){ renderList(currentList); return; }
+    if (!raw){ renderList(sortList(currentList)); return; }
     const q = fzNorm(raw);
     const scored = [];
     for (const g of currentList){ const sc = fzScore(q, fzNorm(g[0])); if (sc >= 0) scored.push([g, sc]); }
     scored.sort((a, b) => b[1] - a[1] || a[0][0].localeCompare(b[0][0]));
-    renderList(scored.map(x => x[0]));
+    renderList(sortList(scored.map(x => x[0])));
+  });
+
+  // Sort dropdown re-runs whatever search/filter is currently active
+  if (sortSel) sortSel.addEventListener('change', () => {
+    searchEl.dispatchEvent(new Event('input'));
   });
 
   // "/" jumps straight to search
