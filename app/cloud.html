@@ -134,6 +134,16 @@ gtag('config', 'G-Q30NXCCZNN');
   <div id="splash-ring"></div>
   <div id="splash-bar-wrap"><div id="splash-bar"></div></div>
   <div id="splash-msg">Loading...</div>
+  <div id="splash-queue" style="display:flex;gap:10px;margin-top:4px">
+    <div style="display:flex;align-items:center;gap:7px;background:rgba(255,235,200,.07);border:1px solid rgba(255,235,200,.12);border-radius:99px;padding:6px 14px">
+      <span style="font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:rgba(240,210,170,.45)">Queue</span>
+      <span id="splash-queue-pos" style="font-size:13px;font-weight:800;color:#f0e0c8">0</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:7px;background:rgba(255,235,200,.07);border:1px solid rgba(255,235,200,.12);border-radius:99px;padding:6px 14px">
+      <span style="font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:rgba(240,210,170,.45)">Est.</span>
+      <span id="splash-queue-time" style="font-size:13px;font-weight:800;color:#f0a060">0s</span>
+    </div>
+  </div>
 </div>
 <div id="login-screen">
   <div id="form-box">
@@ -206,7 +216,6 @@ gtag('config', 'G-Q30NXCCZNN');
         <div class="sidebar-button"><div style="margin:auto 0;display:flex;align-items:start">Local Keyboard</div><label class="switch"><input type="checkbox" v-model="remoteIME" @change="{changeIME()}"> <span class="slider"></span></label></div>
         <div class="sidebar-button" style="pointer-events:none;opacity:0.7"><div style="margin:auto 0">Delay</div><div style="background:#1a1f27;border:1px solid #42505b;border-radius:1rem;padding:0 1rem;height:2rem;line-height:2rem;color:#a1a1aa;font-size:0.9rem;min-width:4rem;text-align:center">{{dataChannelDelay}}ms</div></div>
         <div class="sidebar-button" style="pointer-events:none;opacity:0.7"><div style="margin:auto 0">Real Time Left</div><div id="real-time-left" style="background:#1a1f27;border:1px solid #42505b;border-radius:1rem;padding:0 1rem;height:2rem;line-height:2rem;color:#ffb27a;font-size:0.9rem;min-width:4rem;text-align:center">—</div></div>
-        <div class="sidebar-button" style="pointer-events:none;opacity:0.7"><div style="margin:auto 0">Spoofed Time (sec)</div><div style="background:#1a1f27;border:1px solid #42505b;border-radius:1rem;padding:0 1rem;height:2rem;line-height:2rem;color:#6cff00;font-size:0.9rem;min-width:4rem;text-align:center">{{allSecLeft}}</div></div>
         <div class="sidebar-button"><div style="margin:auto 0;color:#fc4a5e">Remove Menu Button</div><div class="sidebar-button-btn" style="background:#3b1a1a;border-color:#fc4a5e;color:#fc4a5e" @click="openMenu=false;$nextTick(()=>{document.getElementById('floating-ball').style.display='none'})">Remove</div></div>
       </div>
     </div>
@@ -462,62 +471,42 @@ async function doLogin() {
   }
 }
 
-// ── Queue modal ──────────────────────────────────────────────────────────────
+// ── Queue display (pills inside #splash) ─────────────────────────────────────
 let _queueTimer = null;
+const HARD_ERROR_CODES = new Set([401, 403, 1001, 1002, 10001, 10002]);
+
 function _showQueueModal(pos, estTime) {
-  let el = document.getElementById('queue-modal');
-  if (!el) {
-    el = document.createElement('div');
-    el.id = 'queue-modal';
-    el.style.cssText = [
-      'position:fixed','inset:0','z-index:10001',
-      'background:rgba(10,4,0,.82)','backdrop-filter:blur(8px)',
-      'display:flex','flex-direction:column',
-      'align-items:center','justify-content:center',
-      'font-family:-apple-system,BlinkMacSystemFont,sans-serif','gap:16px'
-    ].join(';');
-    el.innerHTML = `
-      <div style="font-size:28px;font-weight:800;background:linear-gradient(135deg,#ffd9b0,#f0a060);-webkit-background-clip:text;background-clip:text;color:transparent;margin-bottom:4px">Rat Cloud</div>
-      <div style="font-size:13px;color:rgba(240,210,170,.55);letter-spacing:.06em;text-transform:uppercase;margin-bottom:18px">Waiting for a cloud device</div>
-      <div style="width:56px;height:56px;border:4px solid rgba(240,200,140,.12);border-top-color:#c0622f;border-radius:50%;animation:_sp .8s linear infinite;margin-bottom:20px"></div>
-      <div style="display:flex;gap:16px;margin-bottom:20px">
-        <div style="background:rgba(255,235,200,.06);border:1px solid rgba(255,235,200,.1);border-radius:16px;padding:16px 24px;text-align:center;min-width:100px">
-          <div style="font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:rgba(240,210,170,.45);margin-bottom:6px">Position</div>
-          <div id="queue-num" style="font-size:32px;font-weight:900;color:#f0a060;line-height:1">--</div>
-        </div>
-        <div style="background:rgba(255,235,200,.06);border:1px solid rgba(255,235,200,.1);border-radius:16px;padding:16px 24px;text-align:center;min-width:100px">
-          <div style="font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:rgba(240,210,170,.45);margin-bottom:6px">Est. Time</div>
-          <div id="queue-time" style="font-size:32px;font-weight:900;color:#f0a060;line-height:1">--</div>
-        </div>
-      </div>
-      <div style="font-size:13px;color:rgba(240,210,170,.4);margin-bottom:16px">Checking every 5 seconds&hellip;</div>
-      <button onclick="_cancelQueue()" style="background:rgba(255,235,200,.06);border:1px solid rgba(255,235,200,.14);color:rgba(240,224,200,.6);padding:12px 32px;border-radius:14px;cursor:pointer;font-size:14px;font-weight:600;font-family:inherit;width:100%">Cancel</button>
-    `;
-    document.body.appendChild(el);
-  }
-  document.getElementById('queue-num').textContent = pos !== null && pos !== undefined ? pos : '--';
-  const timeEl = document.getElementById('queue-time');
-  if (timeEl) timeEl.textContent = estTime !== null && estTime !== undefined ? estTime + 's' : '--';
-  // Also update loading screen queue info
-  const qInfo = document.getElementById('queue-info');
-  const qPos = document.getElementById('queue-pos-display');
-  const qTime = document.getElementById('queue-time-display');
-  if (qInfo) qInfo.style.display = 'flex';
-  if (qPos) qPos.textContent = pos !== null && pos !== undefined ? pos : '—';
-  if (qTime) qTime.textContent = estTime !== null && estTime !== undefined ? estTime + 's' : '—';
-  el.style.display = 'flex';
+  // Kill both loading screens so the modal isn't buried under them
+  const splash = document.getElementById('splash');
+  if (splash) splash.style.display = 'none';
+  const loading = document.getElementById('loading');
+  if (loading) loading.style.display = 'none';
+  _updateQueuePills(pos, estTime);
+  // Keep splash visible (it's already shown on page load)
+  if (splash) splash.style.display = 'flex';
 }
+
+function _updateQueueModal(pos, estTime) {
+  _updateQueuePills(pos, estTime);
+}
+
+function _updateQueuePills(pos, estTime) {
+  const posEl = document.getElementById('splash-queue-pos');
+  const timeEl = document.getElementById('splash-queue-time');
+  if (posEl) posEl.textContent = (pos !== null && pos !== undefined) ? pos : '0';
+  if (timeEl) timeEl.textContent = (estTime !== null && estTime !== undefined) ? estTime + 's' : '0s';
+}
+
 function _hideQueueModal() {
-  const el = document.getElementById('queue-modal');
-  if (el) el.style.display = 'none';
-  const qInfo = document.getElementById('queue-info');
-  if (qInfo) qInfo.style.display = 'none';
+  // nothing to hide — pills stay in splash, splash gets hidden by normal flow
 }
+
 function _cancelQueue() {
   clearInterval(_queueTimer);
   _queueTimer = null;
-  _hideQueueModal();
   document.getElementById('login-screen').style.display = '';
+  const splash = document.getElementById('splash');
+  if (splash) splash.style.display = 'none';
 }
 
 async function startRoblox() {
@@ -531,6 +520,11 @@ async function startRoblox() {
     if (pr.code === 0 && pr.data?.list?.length > 0) androidId = pr.data.list[0].android_id;
   } catch {}
 
+  // Hide login screen immediately — queue modal will appear if needed
+  document.getElementById('login-screen').style.display = 'none';
+
+  let _queueShown = false;
+
   async function tryConnect() {
     try {
       const cr = await (await apiFetch(host, '/phone/connect', {
@@ -543,39 +537,48 @@ async function startRoblox() {
         })
       })).json();
 
+      // Success: got a session ID
       if (cr.code === 0 && cr.data?.sid) {
-        // Got a slot — clear queue polling and launch
         clearInterval(_queueTimer);
         _queueTimer = null;
         _hideQueueModal();
         bootApp(cr.data.sid, ud.token, ud.email, androidId);
+        return true; // done
+      }
+
+      // Hard auth/account error: stop and send user back to login
+      if (HARD_ERROR_CODES.has(cr.code)) {
+        clearInterval(_queueTimer);
+        _queueTimer = null;
+        _hideQueueModal();
+        document.getElementById('login-screen').style.display = '';
+        document.getElementById('login-error').textContent = cr.message || 'Could not start game.';
         return true;
       }
 
-      // Queue response: server returns non-zero with wait_no (position) or similar
-      const pos = cr.data?.wait_no ?? cr.data?.position ?? cr.data?.queue_no ?? null;
+      // Everything else = no slot yet, treat as queue
+      const pos = cr.data?.wait_no ?? cr.data?.position ?? cr.data?.queue_no ?? cr.data?.rank ?? null;
       const estTime = cr.data?.waiting_time ?? cr.data?.wait_time ?? cr.data?.est_time ?? null;
-      // Queue: code===0 but no sid yet, OR non-zero with queue-related message
-      if ((cr.code === 0 && !cr.data?.sid) || pos !== null || estTime !== null || cr.message?.toLowerCase().includes('wait') || cr.message?.toLowerCase().includes('queue') || cr.message?.toLowerCase().includes('busy')) {
-        document.getElementById('login-screen').style.display = 'none';
-        _showQueueModal(pos, estTime);
-        return false; // keep polling
-      }
 
-      // Real error
-      clearInterval(_queueTimer);
-      _queueTimer = null;
-      _hideQueueModal();
-      document.getElementById('login-screen').style.display = '';
-      document.getElementById('login-error').textContent = cr.message || 'Could not start game.';
-      return true; // stop polling
+      if (!_queueShown) {
+        _queueShown = true;
+        _showQueueModal(pos, estTime);
+      } else {
+        _updateQueueModal(pos, estTime);
+      }
+      return false; // keep polling
+
     } catch (e) {
-      clearInterval(_queueTimer);
-      _queueTimer = null;
-      _hideQueueModal();
-      document.getElementById('login-screen').style.display = '';
-      document.getElementById('login-error').textContent = 'Connection failed: ' + e.message;
-      return true;
+      // Network error — keep the modal up and retry, don't bail out
+      if (_queueShown) {
+        const msg = document.getElementById('queue-status-msg');
+        if (msg) msg.textContent = 'Connection error — retrying…';
+      } else {
+        // Never got a response at all, show modal in waiting state
+        _queueShown = true;
+        _showQueueModal(null, null);
+      }
+      return false;
     }
   }
 
