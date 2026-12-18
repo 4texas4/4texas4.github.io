@@ -151,6 +151,31 @@
       width: 100%; height: 100%;
       border: none; z-index: 1;
     }
+
+    /* ── NAV LOADING OVERLAY ─────────────────────────────── */
+    #nav-loading {
+      position: fixed; inset: 0; z-index: 999;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
+      background: #0c0703;
+      opacity: 0; visibility: hidden; pointer-events: none;
+      transition: opacity 0.2s ease, visibility 0.2s ease;
+    }
+    #nav-loading.show {
+      opacity: 1; visibility: visible; pointer-events: all;
+    }
+    @keyframes _nav_spin { to { transform: rotate(360deg); } }
+    #nav-ring {
+      width: 52px; height: 52px;
+      border: 4px solid rgba(192,98,47,0.2);
+      border-top-color: #c0622f;
+      border-radius: 50%;
+      animation: _nav_spin .75s linear infinite;
+    }
+    #nav-lbl {
+      color: rgba(246,232,214,0.6);
+      font-family: Inter, system-ui, sans-serif;
+      font-size: .85rem; font-weight: 600; letter-spacing: .06em;
+    }
   </style>
 </head>
 <body>
@@ -198,6 +223,11 @@
   </div>
 
   <iframe src="app/home.html" id="content-iframe" allowtransparency="true"></iframe>
+
+  <div id="nav-loading">
+    <div id="nav-ring"></div>
+    <div id="nav-lbl">Loading…</div>
+  </div>
 
   <script>
     const iframe  = document.getElementById('content-iframe');
@@ -248,8 +278,12 @@
       } catch (e) {}
     }
 
+    const navLoading = document.getElementById('nav-loading');
+
     function navigate(url, element) {
+      navLoading.classList.add('show');
       iframe.src = url;
+      iframe.onload = () => navLoading.classList.remove('show');
       document.querySelectorAll('.mp-item').forEach(i => i.classList.remove('active'));
       if (element) element.classList.add('active');
       closeMenu(0);
