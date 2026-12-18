@@ -34,6 +34,18 @@
             position: relative;
             top: -10px;
         }
+        .digit {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 0.62em;
+        }
+        .sep {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 0.28em;
+        }
         #ampm {
             font-size: 140px;
             margin-left: 35px;
@@ -84,6 +96,11 @@
         let countdownInterval;
 
         // Updated to refresh every 1 millisecond
+        function d(ch) {
+            if (ch === ':' || ch === '.') return `<span class="sep">${ch}</span>`;
+            return `<span class="digit">${ch}</span>`;
+        }
+
         function updateClock() {
             const now = new Date();
             let hours = now.getHours();
@@ -92,8 +109,16 @@
             const milliseconds = String(now.getMilliseconds()).padStart(3, '0');
             const ampm = hours >= 12 ? 'PM' : 'AM';
             hours = hours % 12 || 12;
-            document.getElementById('time').innerHTML = `${hours}:${minutes}`;
-            document.getElementById('seconds').innerHTML = `:${seconds}.${milliseconds}`;
+            const hStr = String(hours);
+            document.getElementById('time').innerHTML =
+                [...hStr].map(d).join('') +
+                d(':') +
+                [...minutes].map(d).join('');
+            document.getElementById('seconds').innerHTML =
+                d(':') +
+                [...seconds].map(d).join('') +
+                d('.') +
+                [...milliseconds].map(d).join('');
             document.getElementById('ampm').innerHTML = ` ${ampm}`;
         }
 
