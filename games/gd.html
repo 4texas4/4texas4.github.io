@@ -1,0 +1,341 @@
+<!DOCTYPE html><html><head>
+<meta charset="utf-8">
+<base href="https://4texas4.github.io/geometry-dash/">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#000000">
+<title>Geometry Dash</title>
+<script>
+/* Online API proxy. GD's servers (boomlings.com) block direct and
+   Cloudflare-network requests, so GD API calls are routed through a public GD
+   proxy that maps /<endpoint>.php -> boomlings.com/database/<endpoint>.php.
+   Override with ?proxy=https://host (same path scheme) or localStorage 'gdProxy'. */
+(function(){
+  var DEFAULT_PROXY = "https://gd-proxy-ten.vercel.app";
+  var PROXY = DEFAULT_PROXY;
+  try{
+    ["gdProxy","gdWorker","gdProxyBase"].forEach(function(k){ try{ localStorage.removeItem(k); }catch(e){} });
+    var q = new URLSearchParams(location.search).get("proxy");
+    if(q) PROXY = q;
+  }catch(e){}
+  PROXY = String(PROXY).replace(/\/+$/,"");
+  var PASS = ["googletagmanager","cloudflareinsights","jsdelivr","gstatic","googleapis"];
+  function targetOf(u){
+    if(typeof u!=="string") return null;
+    var k="/__proxy?url=", i=u.indexOf(k);
+    if(i>=0){ var t=u.slice(i+k.length); try{ return decodeURIComponent(t); }catch(e){ return t; } }
+    if(/^https?:\/\//i.test(u)){
+      try{ var w=new URL(u);
+        if(w.origin===location.origin) return null;
+        if(PROXY && u.indexOf(PROXY)===0) return null;
+        for(var p=0;p<PASS.length;p++) if(w.hostname.indexOf(PASS[p])>=0) return null;
+        return u;
+      }catch(e){ return null; }
+    }
+    return null;
+  }
+  function mapGD(t){
+    try{ var u=new URL(t);
+      if(/(^|\.)boomlings\.com$/i.test(u.hostname)){
+        var i=u.pathname.indexOf("/database/");
+        var tail = i>=0 ? u.pathname.slice(i+10) : u.pathname.replace(/^\//,"");
+        return PROXY + "/" + tail + (u.search||"");
+      }
+    }catch(e){}
+    return null;
+  }
+  function songUrl(u){
+    if(typeof u !== "string") return null;
+    if(u.indexOf("/__proxy?url=") >= 0) return null;                 // let targetOf handle proxied urls
+    if(u.indexOf(PROXY) === 0 || u.indexOf("b-cdn.net") >= 0) return null;  // already a proxy/cdn url
+    var ng = u.match(/newgrounds\.com\/audio\/download\/(\d+)/i);
+    if(ng) return PROXY + "/?url=" + encodeURIComponent("https://geometrydashcontent.b-cdn.net/songs/" + ng[1] + ".mp3");
+    // any <songID>.mp3 (handles the engine's bogus C:\<id>.mp3 / local paths too)
+    var mp3 = u.match(/(\d{3,})\.mp3/);
+    if(mp3) return PROXY + "/?url=" + encodeURIComponent("https://geometrydashcontent.b-cdn.net/songs/" + mp3[1] + ".mp3");
+    return null;
+  }
+  function dest(t){
+    var m = mapGD(t);
+    if(m) return m;
+    // Newgrounds song download -> GD content CDN mirror, via proxy (CORS)
+    var ng = t.match(/newgrounds\.com\/audio\/download\/(\d+)/i);
+    if(ng) return PROXY + "/?url=" + encodeURIComponent("https://geometrydashcontent.b-cdn.net/songs/" + ng[1] + ".mp3");
+    // any other cross-origin (song/content CDNs) -> through proxy for CORS
+    return PROXY + "/?url=" + encodeURIComponent(t);
+  }
+  var CT = "application/x-www-form-urlencoded";   // GD's PHP needs this or it returns -1
+  function cleanBody(body){
+    // drop udid/uuid so GD can't rate-limit by device id (not needed for browsing).
+    // Handle string, ArrayBuffer, typed arrays and URLSearchParams.
+    var str;
+    if(typeof body === "string") str = body;
+    else if(body instanceof ArrayBuffer) str = new TextDecoder().decode(new Uint8Array(body));
+    else if(body && body.buffer instanceof ArrayBuffer && typeof body.byteLength === "number") str = new TextDecoder().decode(body);
+    else if(typeof URLSearchParams !== "undefined" && body instanceof URLSearchParams) str = body.toString();
+    else return body;
+    if(str.indexOf("=") < 0) return body;
+    return str.split("&").filter(function(kv){ var k = kv.split("=")[0]; return k !== "udid" && k !== "uuid"; }).join("&");
+  }
+  var nf = window.fetch.bind(window);
+  window.fetch = function(input, init){
+    var u = (typeof input==="string") ? input : (input && input.url);
+    var song = songUrl(u);
+    if(song) return nf(song);
+    var t = targetOf(u);
+    if(t===null) return nf(input, init);
+    var d = dest(t);
+    if(typeof input !== "string"){
+      var req = input, method = req.method || "GET", hasBody = method!=="GET" && method!=="HEAD";
+      return (hasBody ? req.clone().text() : Promise.resolve(undefined)).then(function(txt){
+        var h = new Headers(req.headers); h.set("Content-Type", CT);
+        return nf(d, { method: method, headers: h, body: hasBody ? cleanBody(txt) : undefined, mode:"cors", credentials:"omit", redirect:"follow" });
+      });
+    }
+    init = init || {};
+    var h = new Headers(init.headers || undefined); h.set("Content-Type", CT);
+    var out = {}; for(var k in init){ out[k] = init[k]; } out.headers = h;
+    if(out.body != null) out.body = cleanBody(out.body);
+    return nf(d, out);
+  };
+  var no = XMLHttpRequest.prototype.open;
+  var ns = XMLHttpRequest.prototype.send;
+  var nsh = XMLHttpRequest.prototype.setRequestHeader;
+  XMLHttpRequest.prototype.open = function(method, url){
+    this.__gd = false;
+    if(typeof url==="string"){
+      var song = songUrl(url);
+      if(song){ arguments[1]=song; }
+      else { var t=targetOf(url); if(t!==null){ arguments[1]=dest(t); this.__gd = true; } }
+    }
+    return no.apply(this, arguments);
+  };
+  XMLHttpRequest.prototype.setRequestHeader = function(k, v){
+    if(this.__gd && String(k).toLowerCase()==="content-type") return;
+    return nsh.apply(this, arguments);
+  };
+  XMLHttpRequest.prototype.send = function(body){
+    if(this.__gd){ try{ nsh.call(this, "Content-Type", CT); }catch(e){} body = cleanBody(body); }
+    return ns.apply(this, arguments);
+  };
+})();
+</script>
+<style>
+html,body{margin:0;height:100%;background:#000;overflow:hidden;}
+#canvas{position:fixed;left:0;top:0;display:block;background:#000;outline:none;user-select:none;touch-action:none;image-rendering:auto;}
+#load{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:22px;background:#000;color:#e8e8e8;font-family:system-ui,-apple-system,Segoe UI,monospace;transition:opacity .45s;}
+#load.hide{opacity:0;pointer-events:none;}
+#load h1{margin:0 0 4px;font-size:15px;font-weight:600;letter-spacing:2px;color:#bdbdbd;text-transform:uppercase;}
+.step{width:min(560px,82vw);}
+.steprow{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;margin-bottom:7px;}
+.stepname{color:#cfcfcf;}
+.steppct{color:#9a9a9a;font-variant-numeric:tabular-nums;}
+.track{height:12px;background:#161616;border:1px solid #2c2c2c;border-radius:6px;overflow:hidden;}
+.fill{height:100%;width:0;background:#4caf50;border-radius:5px;transition:width .15s linear,background .3s;}
+.sub{display:flex;justify-content:space-between;font-size:11px;color:#7d7d7d;margin-top:6px;font-variant-numeric:tabular-nums;}
+#status{font-size:12px;color:#8a8a8a;min-height:14px;}
+#errOverlay{position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:50;max-width:min(92vw,720px);display:none;background:#1a0000;border:1px solid #a33;color:#ffd7d7;font:12px/1.4 monospace;padding:9px 13px;border-radius:6px;white-space:pre-wrap;}
+#errOverlay.on{display:block;}
+</style></head>
+<body>
+<canvas id="canvas" width="1920" height="1080"></canvas>
+<div id="load">
+  <h1>Loading Geometry Dash</h1>
+  <div class="step">
+    <div class="steprow"><span class="stepname">Step 1 &middot; Engine</span><span class="steppct" id="l1pct">0%</span></div>
+    <div class="track"><div class="fill" id="l1fill"></div></div>
+    <div class="sub"><span id="l1size">0 / 0 MB</span><span id="l1eta"></span></div>
+  </div>
+  <div class="step">
+    <div class="steprow"><span class="stepname">Step 2 &middot; Game data</span><span class="steppct" id="l2pct">0%</span></div>
+    <div class="track"><div class="fill" id="l2fill"></div></div>
+    <div class="sub"><span id="l2size">0 / 0 MB</span><span id="l2eta"></span></div>
+  </div>
+  <div id="status">Starting download&hellip;</div>
+</div>
+<div id="errOverlay" role="alert"></div>
+<script src="gd_assets.js?v=9274beaaad27e3fbd46ebce7"></script>
+<script>
+var GD_BUILD_ID = '9274beaaad27e3fbd46ebce7';
+function say(){}
+
+/* ---- low-memory render resolution ---- */
+var gdQuality = new URLSearchParams(location.search).get('quality');
+var gdLow = gdQuality === 'low' || (gdQuality !== 'high' && navigator.deviceMemory > 0 && navigator.deviceMemory <= 4);
+if (gdLow) { var cv = document.getElementById('canvas'); cv.width = 1280; cv.height = 720; }
+
+/* ---- Keep the canvas a largest-fit box at the render buffer's aspect, centered.
+   The engine stretches the canvas to fill the window (squishing it and throwing
+   off input), so a MutationObserver re-asserts our sizing whenever it does.
+   In real fullscreen we step aside and let it fill the screen. ---- */
+(function(){
+  var c = document.getElementById('canvas');
+  var obs;
+  function apply(){
+    if (document.fullscreenElement === c){
+      ['left','top','width','height'].forEach(function(k){ c.style.removeProperty(k); });
+      return;
+    }
+    var vw = window.innerWidth, vh = window.innerHeight;
+    var ar = (c.width && c.height) ? (c.width / c.height) : (16/9);
+    var w = vw, h = Math.round(vw / ar);
+    if (h > vh){ h = vh; w = Math.round(vh * ar); }
+    c.style.setProperty('position','fixed','important');
+    c.style.setProperty('width',  w + 'px','important');
+    c.style.setProperty('height', h + 'px','important');
+    c.style.setProperty('left',  Math.round((vw - w) / 2) + 'px','important');
+    c.style.setProperty('top',   Math.round((vh - h) / 2) + 'px','important');
+  }
+  function fit(){
+    if (obs) obs.disconnect();
+    apply();
+    if (obs) obs.observe(c, { attributes:true, attributeFilter:['style','width','height'] });
+  }
+  obs = new MutationObserver(fit);
+  window.addEventListener('resize', fit);
+  window.addEventListener('orientationchange', fit);
+  document.addEventListener('fullscreenchange', fit);
+  fit();
+})();
+
+
+/* ---- two-step loader with ETA ---- */
+var SIZE = { wasm: 123481510, data: 322237583 };
+function mkStep(id){ return {fill:document.getElementById(id+'fill'),pct:document.getElementById(id+'pct'),size:document.getElementById(id+'size'),eta:document.getElementById(id+'eta'),t0:0,lastT:0,lastLoaded:0,rate:0,done:false}; }
+var steps = { wasm: mkStep('l1'), data: mkStep('l2') };
+function fmtMB(b){ return (b/1048576).toFixed(0)+' MB'; }
+function fmtETA(s){ if(s==null||!isFinite(s)||s<0)return ''; s=Math.round(s); if(s<1)return 'almost done'; if(s<60)return '~'+s+'s left'; var m=Math.floor(s/60),ss=s%60; return '~'+m+'m '+(ss<10?'0':'')+ss+'s left'; }
+function setStatusLine(t){ var el=document.getElementById('status'); if(el)el.textContent=t||''; }
+function setAssetBar(which, loaded, total){
+  var st = steps[which]; if(!st) return;
+  var known = SIZE[which] || total || 0;
+  var now = performance.now();
+  if(!st.t0){ st.t0=now; st.lastT=now; st.lastLoaded=loaded; }
+  var dt = now - st.lastT;
+  if(dt > 250){ var inst=(loaded-st.lastLoaded)/(dt/1000); if(inst<0)inst=0; st.rate=st.rate?st.rate*0.7+inst*0.3:inst; st.lastT=now; st.lastLoaded=loaded; }
+  var p = known>0 ? Math.min(100, loaded/known*100) : 0;
+  st.fill.style.width = p.toFixed(1)+'%';
+  st.pct.textContent = p.toFixed(0)+'%';
+  st.size.textContent = fmtMB(loaded)+' / '+fmtMB(known);
+  if(loaded>=known && known>0){ st.eta.textContent='done'; if(!st.done){ st.done=true; st.fill.style.background='#2e7d32'; checkAllDone(); } }
+  else { st.eta.textContent = fmtETA(st.rate>0 ? (known-loaded)/st.rate : null); }
+}
+function checkAllDone(){ if(steps.wasm.done && steps.data.done) setStatusLine('Unpacking & starting game\u2026'); }
+
+/* ---- save restore (silent) ---- */
+function restoreSaves(then){
+  var called=false; function finish(){ if(!called){ called=true; then(); } }
+  setTimeout(finish, 3000);
+  try{
+    var req=indexedDB.open('gdwasm_saves',1);
+    req.onupgradeneeded=function(){ req.result.createObjectStore('files'); };
+    req.onerror=function(){ finish(); };
+    req.onsuccess=function(){
+      var store,keysReq;
+      try{ store=req.result.transaction('files','readonly').objectStore('files'); keysReq=store.getAllKeys(); }catch(e){ finish(); return; }
+      keysReq.onerror=finish;
+      keysReq.onsuccess=function(){
+        var keys=keysReq.result||[]; if(!keys.length){ finish(); return; }
+        var pending=keys.length; function one(){ if(--pending===0)finish(); }
+        keys.forEach(function(k){
+          var g=store.get(k); g.onerror=one;
+          g.onsuccess=function(){
+            try{ if(g.result&&g.result.byteLength){
+              var s=String(k); var base=s.indexOf('AppData/')===0?'/':'/Resources/';
+              var parts=s.split('/'),cur=base.replace(/\/$/,'');
+              for(var pi=0;pi<parts.length-1;++pi){ cur+='/'+parts[pi]; try{ Module.FS.stat(cur); }catch(e2){ Module.FS.mkdir(cur); } }
+              Module.FS.writeFile(base+s,new Uint8Array(g.result));
+            } }catch(e){}
+            one();
+          };
+        });
+      };
+    };
+  }catch(e){ finish(); }
+}
+
+/* ---- emscripten Module ---- */
+var Module = {
+  canvas: document.getElementById('canvas'),
+  gdInputQueue: [],
+  gdCursorPos: [0,0],
+  locateFile: function(p){ return p + '?v=' + GD_BUILD_ID; },
+  instantiateWasm: function(imports, success){ return GDAssets.instantiateWasm(imports, success); },
+  print: function(){}, printErr: function(){},
+  setStatus: function(t){
+    if(!t) return;
+    var m=/\((\d+)\/(\d+)\)/.exec(t);
+    if(m) setStatusLine('Unpacking files\u2026 '+m[1]+'/'+m[2]);
+    else if(/^Running/.test(t)) setStatusLine('Starting game\u2026');
+    else if(/^Compiling/.test(t)) setStatusLine('Compiling\u2026');
+  },
+  onRuntimeInitialized: function(){
+    window.__gdRuntimeReady = true;
+    try{ if(Module._gd_log_set) Module._gd_log_set(0); }catch(e){}
+    try{ Module.FS.chdir('/Resources'); }catch(e){}
+    setTimeout(function(){
+      restoreSaves(function(){
+        try{
+          var r = Module._gd_boot();
+          if(r && typeof r.then==='function') r.catch(bootErr);
+        }catch(e){ bootErr(e); }
+      });
+    }, 100);
+  }
+};
+function bootErr(e){
+  var ov=document.getElementById('errOverlay');
+  if(ov){ ov.textContent='The game crashed ('+e+'). Reload the page to try again.'; ov.classList.add('on'); }
+}
+
+/* ---- auto-start on page load ---- */
+(function(){
+  window.__gdLoadStarted = true;
+  try{ var AC=window.AudioContext||window.webkitAudioContext; if(AC) Module.gdAudioContext=new AC({latencyHint:'interactive'}); }catch(e){}
+  function resumeAudio(){ try{ if(Module.gdAudioContext&&Module.gdAudioContext.resume) Module.gdAudioContext.resume().catch(function(){}); var A=Module.__gdAudio; if(A&&A.ctx&&A.ctx.resume) A.ctx.resume().catch(function(){}); }catch(e){} }
+  window.addEventListener('pointerdown', resumeAudio);
+  window.addEventListener('keydown', resumeAudio);
+  GDAssets.loadScript().then(function(code){
+    var s=document.createElement('script'); s.textContent=code; document.body.appendChild(s);
+  }).catch(function(e){ GDAssets.fail(e); });
+})();
+
+/* ---- silent autosave on tab hide ---- */
+document.addEventListener('visibilitychange', function(){
+  if(document.hidden && window.__gdRuntimeReady){ try{ if(Module._gd_request_save) Module._gd_request_save(); }catch(e){} }
+});
+
+/* ---- reveal game on first rendered frame ---- */
+(function(){
+  function tick(){
+    if(window.__gdRuntimeReady && Module._gd_frames_get){
+      var n=0; try{ n=Module._gd_frames_get()|0; }catch(e){}
+      if(n>0 && !window.__gdGotFrame){
+        window.__gdGotFrame=true; window.__gdInputReady=true;
+        if(window.__gdAckFocus) window.__gdAckFocus();
+        var l=document.getElementById('load');
+        if(l){ l.classList.add('hide'); setTimeout(function(){ l.style.display='none'; }, 480); }
+        try{ Module.canvas.focus({preventScroll:true}); }catch(e){}
+      }
+    }
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+})();
+</script>
+<script src="gd_input.js?v=9274beaaad27e3fbd46ebce7"></script>
+<script>
+(function(){
+  var ov=document.getElementById('errOverlay');
+  function err(m){ if(ov){ ov.textContent=m; ov.classList.add('on'); } }
+  try{
+    var c=document.createElement('canvas');
+    var gl=c.getContext('webgl2');
+    if(!gl) err('WebGL2 not available \u2014 use Chrome/Edge 137+ with hardware acceleration on.');
+    if(typeof WebAssembly.Suspending!=='function' || typeof WebAssembly.promising!=='function')
+      err('This game needs a browser with WebAssembly JSPI support. Update Chrome or Edge.');
+    if(gl){ var lose=gl.getExtension('WEBGL_lose_context'); if(lose) lose.loseContext(); }
+  }catch(e){ err('Feature check failed: '+e); }
+})();
+</script>
+</body></html>
