@@ -193,7 +193,7 @@
       <a class="tile" data-go="app/music.html">
         <i class="ri-music-2-line"></i><span class="lbl">Music</span><span class="sub">Listen</span>
       </a>
-      <a class="tile" data-go="app/movies.html">
+      <a class="tile" data-ext="https://cinejoy.pk/" href="https://cinejoy.pk/" target="_blank" rel="noopener">
         <i class="ri-film-line"></i><span class="lbl">Watch</span><span class="sub">Movies</span>
       </a>
     </nav>
@@ -279,8 +279,8 @@
 <script>
 (function(){
   var DONORS=[
+    {name:'Max W', amount:8, msg:"Slopio bopio"},
     {name:'Kyler', amount:3, msg:"Don't spend it all in one place. (I'm 6'5)"},
-    {name:'empty', amount:0, msg:''},
     {name:'empty', amount:0, msg:''}
   ];
   var list=document.getElementById('donors-list');
@@ -305,7 +305,8 @@
       L.appendChild(row);
     });
     var GOAL=10, total=DONORS.reduce(function(a,d){return a+d.amount;},0);
-    document.getElementById('dm-goal').textContent=Math.round(total/GOAL*100)+'% of $'+GOAL+' goal complete';
+    var pct=Math.round(total/GOAL*100);
+    document.getElementById('dm-goal').textContent = pct>=100 ? pct+'% goal reached!' : pct+'% of $'+GOAL+' goal complete';
     var dn=document.querySelector('.donors'); if(dn) dn.classList.add('morph');
     var mod=document.getElementById('donor-modal');
     requestAnimationFrame(function(){ requestAnimationFrame(function(){ mod.classList.add('open'); }); }); };
