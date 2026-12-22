@@ -42,7 +42,8 @@
   }
   @keyframes breathe{ 0%,100%{opacity:.35} 50%{opacity:.6} }
 
-  .stage{ position:relative; z-index:1; margin:auto; display:flex; flex-direction:column; align-items:center; gap:28px; }
+  .stage{ position:relative; z-index:1; margin:auto; display:flex; flex-direction:column; align-items:center; gap:18px; }
+  body.searching .stage{ gap:0; }
 
   /* ── HERO TITLE ── */
   .hero{ text-align:center; }
@@ -77,14 +78,15 @@
 
   /* ── QUICK TILES ── */
   .tiles{
-    display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px;
+    display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:12px;
     width:min(640px,92vw);
     opacity:0; animation:rise .7s .62s ease forwards;
   }
+  body.searching .tiles{ display:none; }
   .tile{
     position:relative; isolation:isolate;
-    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px;
-    padding:22px 10px; border-radius:20px; cursor:pointer;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px;
+    padding:13px 10px; border-radius:18px; cursor:pointer;
     background:var(--glass); border:1px solid var(--glass-brd);
     backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px);
     color:var(--text); text-decoration:none;
@@ -126,9 +128,9 @@
   #ampm{ color:var(--muted); font-size:.78em; }
 
   @media (max-width:560px){
-    .tiles{ grid-template-columns:repeat(2,1fr); }
     .status .chip.date{ display:none; }
-    .stage{ gap:26px; }
+    .stage{ gap:16px; }
+    body.searching .stage{ gap:0; }
   }
   .donors{ position:absolute; top:100%; left:50%; transform:translateX(-50%); margin-top:14px; display:flex; flex-direction:column; align-items:center; gap:10px; width:min(560px,94%); transition:transform .42s cubic-bezier(.2,.8,.2,1), opacity .36s ease; }
   .donors.morph{ transform:translateX(-50%) translateY(-26vh) scale(1.1); opacity:0; pointer-events:none; }
@@ -169,10 +171,77 @@
   #donor-modal .dm-close{ position:absolute; top:10px; right:14px; background:none; border:none; color:var(--muted); font-size:24px; line-height:1; cursor:pointer; }
   #donor-modal .dm-close:hover{ color:var(--text); }
 
-  /* progressive trim as the screen gets shorter (e.g. phone in landscape) */
-  @media (max-height:560px){ .donors{ display:none !important; } }
-  @media (max-height:430px){ .status, .tiles{ display:none !important; } }
-  @media (max-height:330px){ .eyebrow, .tagline{ display:none !important; } }
+  /* ─────────── SEARCH ─────────── */
+  .searchwrap{
+    position:relative; width:min(640px,92vw); margin:0 auto;
+    animation:sw-rise .7s .55s cubic-bezier(.2,.8,.2,1) both;
+  }
+  .searchwrap .s-ico{
+    position:absolute; left:20px; top:50%; transform:translateY(-50%);
+    font-size:20px; color:var(--accent2); pointer-events:none; transition:color .18s;
+  }
+  #site-search{
+    width:100%; box-sizing:border-box; padding:21px 46px 21px 54px; border-radius:18px;
+    background:var(--glass); border:1px solid var(--glass-brd);
+    backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px);
+    color:var(--text); font-family:inherit; font-size:1.1rem; font-weight:500; outline:none;
+    box-shadow:0 12px 34px rgba(0,0,0,0.34); transition:border-color .18s, box-shadow .18s, background .18s;
+  }
+  #site-search::placeholder{ color:var(--muted); font-weight:500; }
+  #site-search:focus{ border-color:rgba(224,132,74,0.6); box-shadow:0 14px 42px rgba(192,98,47,0.26); }
+  .searchwrap:focus-within .s-ico{ color:var(--cheese); }
+  .s-clear{
+    position:absolute; right:12px; top:50%; transform:translateY(-50%) scale(.8);
+    width:30px; height:30px; display:flex; align-items:center; justify-content:center;
+    background:rgba(255,255,255,0.06); border:none; border-radius:50%; color:var(--muted);
+    font-size:18px; cursor:pointer; opacity:0; pointer-events:none; transition:opacity .18s, transform .18s, color .18s;
+  }
+  body.searching .s-clear{ opacity:1; pointer-events:auto; transform:translateY(-50%) scale(1); }
+  .s-clear:hover{ color:var(--text); background:rgba(255,255,255,0.12); }
+
+  .results{
+    width:min(640px,92vw); margin:14px auto 0; display:none; flex-direction:column; gap:8px; padding:2px;
+  }
+  body.searching .results{ display:flex; }
+  .res{
+    display:flex; align-items:center; gap:16px; padding:14px 17px; border-radius:16px; cursor:pointer;
+    background:var(--glass); border:1px solid var(--glass-brd); color:var(--text); text-decoration:none;
+    transition:border-color .16s, background .16s;
+  }
+  .res.fresh{ animation:res-in .34s ease both; }
+  @keyframes res-in{ from{ opacity:0; transform:translateY(12px); } to{ opacity:1; transform:none; } }
+  .res:hover, .res:focus-visible{ border-color:rgba(224,132,74,0.6); background:rgba(192,98,47,0.14); outline:none; }
+  .res .thumb{
+    flex:0 0 auto; width:60px; height:60px; border-radius:14px; overflow:hidden;
+    display:flex; align-items:center; justify-content:center;
+    background:rgba(192,98,47,0.16); border:1px solid rgba(224,132,74,0.25);
+  }
+  .res .thumb img{ width:100%; height:100%; object-fit:cover; display:block; }
+  .res .thumb i{ font-size:29px; color:var(--accent2); }
+  .res .meta{ flex:1 1 auto; min-width:0; }
+  .res .nm{ font-size:1.14rem; font-weight:700; line-height:1.2; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .res .ty{ flex:0 0 auto; font-size:.7rem; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.11em; padding:5px 11px; border-radius:9px; background:rgba(255,255,255,0.05); border:1px solid var(--glass-brd); }
+  .res .ty.cloud{ color:var(--cheese); background:rgba(242,193,78,0.1); border-color:rgba(242,193,78,0.3); }
+  .res .ty.proxy{ color:var(--text); background:rgba(192,98,47,0.22); border-color:rgba(224,132,74,0.5); }
+  .no-res{ color:var(--muted); text-align:center; padding:26px 10px; font-size:.95rem; }
+
+  /* searching mode: collapse the hero + donors and pull the search to the top.
+     Layout changes are instant so the JS FLIP can slide the bar from its real spot. */
+  .hero{ max-height:420px; overflow:hidden; }
+  body.searching .hero{ opacity:0; max-height:0; margin:0; pointer-events:none; }
+  .donors{ transition:opacity .3s ease; }
+  body.searching .donors{ opacity:0 !important; pointer-events:none; }
+  body.searching{ justify-content:flex-start; padding-top:max(18px,4vh); }
+  body.searching .stage{ margin-top:0; margin-bottom:0; }
+
+  @keyframes sw-rise{ from{ opacity:0; transform:translateY(12px); } to{ opacity:1; transform:none; } }
+
+  /* progressive trim as the screen gets shorter — shed the donors, then the tiles,
+     then the logo text, until only the search bar is left */
+  @media (max-height:600px){ body:not(.searching) .donors{ display:none !important; } }
+  @media (max-height:520px){ body:not(.searching) .tiles{ display:none !important; } }
+  @media (max-height:430px){ .status{ display:none !important; } body:not(.searching) .eyebrow, body:not(.searching) .tagline{ display:none !important; } }
+  @media (max-height:340px){ body:not(.searching) .hero{ display:none !important; } }
 </style>
 </head>
 <body>
@@ -183,19 +252,19 @@
       <div class="tagline">Games, apps, music &amp; more — your little corner of the internet.</div>
     </div>
 
+    <div class="searchwrap">
+      <i class="ri-search-line s-ico"></i>
+      <input id="site-search" type="text" autocomplete="off" spellcheck="false" placeholder="Search anything on Rat Games…">
+      <button class="s-clear" id="s-clear" title="Clear" aria-label="Clear search"><i class="ri-close-line"></i></button>
+    </div>
+    <div class="results" id="results"></div>
+
     <nav class="tiles">
-      <a class="tile" data-go="app/play.html">
-        <i class="ri-gamepad-line"></i><span class="lbl">Play</span><span class="sub">Games</span>
-      </a>
-      <a class="tile" data-go="app/play.html?tools">
-        <i class="ri-apps-2-line"></i><span class="lbl">Apps</span><span class="sub">Tools</span>
-      </a>
-      <a class="tile" data-go="app/music.html">
-        <i class="ri-music-2-line"></i><span class="lbl">Music</span><span class="sub">Listen</span>
-      </a>
-      <a class="tile" data-ext="https://cinejoy.pk/" href="https://cinejoy.pk/" target="_blank" rel="noopener">
-        <i class="ri-film-line"></i><span class="lbl">Watch</span><span class="sub">Movies</span>
-      </a>
+      <a class="tile" data-go="app/play.html"><i class="ri-gamepad-line"></i><span class="lbl">Play</span></a>
+      <a class="tile" data-go="app/play.html?tools"><i class="ri-apps-2-line"></i><span class="lbl">Apps</span></a>
+      <a class="tile" data-go="app/music.html"><i class="ri-music-2-line"></i><span class="lbl">Music</span></a>
+      <a class="tile" data-go="app/ai.html"><i class="ri-robot-2-line"></i><span class="lbl">AI</span></a>
+      <a class="tile" data-ext="https://cinejoy.pk/" href="https://cinejoy.pk/" target="_blank" rel="noopener"><i class="ri-film-line"></i><span class="lbl">Watch</span></a>
     </nav>
 
     <section class="donors">
@@ -277,11 +346,224 @@
 </script>
 <div id="donor-modal"><div class="card"><button class="dm-close" onclick="closeDonor()">&times;</button><div class="dm-head">Rat Games was made possible by</div><div class="dm-list" id="dm-list"></div><div class="dm-foot"><a class="dm-cta" href="https://ko-fi.com/ratgames" target="_blank" rel="noopener">Wanna support Rat Games? <i class="ri-cup-line"></i></a><span class="dm-goal" id="dm-goal"></span></div></div></div>
 <script>
+/* ─────────── SITE-WIDE SEARCH ─────────── */
+(function(){
+  // Fixed pages (each .html destination on the site), with a remixicon each.
+  var PAGES = [
+    {n:'Home',           u:'app/home.html',        i:'ri-home-5-line',        t:'Page'},
+    {n:'Games',          u:'app/play.html',        i:'ri-gamepad-line',       t:'Page'},
+    {n:'Apps & Tools',   u:'app/play.html?tools',  i:'ri-apps-2-line',        t:'Page'},
+    {n:'Music',          u:'app/music.html',       i:'ri-music-2-line',       t:'Page'},
+    {n:'AI Chat',        u:'app/ai.html',          i:'ri-robot-2-line',       t:'Page'},
+    {n:'Cloud Games',    u:'app/cloud.html',       i:'ri-cloud-line',         t:'Page'},
+    {n:'Proxy Browser',  u:'app/browser.html',     i:'ri-global-line',        t:'Page'},
+    {n:'Settings',       u:'app/settings.html',    i:'ri-settings-3-line',    t:'Page'},
+    {n:'Feedback',       u:'app/feedback.html',    i:'ri-feedback-line',      t:'Page'},
+    {n:'Watch Movies',   u:'https://cinejoy.pk/',  i:'ri-film-line',          t:'External', ext:true},
+    {n:'Unblocker',      u:'tools/unbl0ck3rs.html',i:'ri-shield-keyhole-line',t:'Tool'},
+    {n:'BLK2',           u:'tools/blk2.html',      i:'ri-function-line',      t:'Tool'}
+  ];
+  var INDEX = PAGES.slice();
+
+  // Pull the live game + tool lists out of play.html so the search stays in sync.
+  function stripUp(p){ return p ? p.replace(/^(\.\.\/)+/, '') : ''; }   // ../games/x -> games/x
+  function addRaw(raw, type){
+    raw.split('\n').forEach(function(line){
+      line = line.trim();
+      if(!line || line.indexOf(',') < 0) return;
+      var parts = line.split(',').map(function(s){ return s.trim(); });
+      if(parts.length < 3) return;
+      var name = parts[0];
+      var img  = parts[1];
+      var isCloud = parts[parts.length-1].toLowerCase() === 'cloud';
+      var link = (isCloud ? parts.slice(2,-1) : parts.slice(2)).join(',').trim();
+      if(!name || !link) return;
+      INDEX.push({ n:name, img:img||'', u:stripUp(link), t:type, cloud:isCloud });
+    });
+  }
+  fetch('play.html').then(function(r){ return r.text(); }).then(function(h){
+    var g = h.match(/rawGameList\s*=\s*`([\s\S]*?)`/);
+    var t = h.match(/rawToolsList\s*=\s*`([\s\S]*?)`/);
+    if(g) addRaw(g[1], 'Game');
+    if(t) addRaw(t[1], 'Tool');
+
+    // the big gnGames library (~800 titles), loaded through play.html?gn=<jsdelivr url>
+    var gn = h.match(/gnGames\s*=\s*(\[[\s\S]*?\])\s*;/);
+    if(gn){
+      try{
+        var GN_COVER = 'https://cdn.jsdelivr.net/gh/freebuisness/covers@main/';
+        var GN_HTML  = 'https://cdn.jsdelivr.net/gh/freebuisness/html@main/';
+        var seen = {}; for(var s=0; s<INDEX.length; s++){ seen[INDEX[s].n.toLowerCase()] = 1; }
+        JSON.parse(gn[1]).forEach(function(a){
+          var name = a[0], cover = a[1], html = a[2];
+          if(!name || seen[name.toLowerCase()]) return;
+          seen[name.toLowerCase()] = 1;
+          var c  = /^https?:/.test(cover) ? cover : GN_COVER + cover;
+          var hh = /^https?:/.test(html)  ? html  : GN_HTML + html;
+          INDEX.push({ n:name, img:c, u:'app/play.html?gn=' + encodeURIComponent(hh), t:'Game' });
+        });
+      }catch(e){}
+    }
+    if(input.value.trim()) run(input.value.trim());   // refresh if user already typed
+  }).catch(function(){ /* offline / file:// — pages still searchable */ });
+
+  // Fuzzy score: exact > prefix > substring > subsequence.
+  function score(q, name){
+    name = name.toLowerCase();
+    if(name === q) return 1000;
+    if(name.indexOf(q) === 0) return 650 - name.length;
+    var at = name.indexOf(q);
+    if(at > 0) return 420 - at - name.length * 0.1;
+    var qi = 0, last = -1, gaps = 0;
+    for(var i=0; i<name.length && qi<q.length; i++){
+      if(name.charCodeAt(i) === q.charCodeAt(qi)){ if(last >= 0) gaps += i - last - 1; last = i; qi++; }
+    }
+    return qi === q.length ? 140 - gaps : -1;
+  }
+
+  var input   = document.getElementById('site-search');
+  var results = document.getElementById('results');
+  var clearBtn= document.getElementById('s-clear');
+
+  function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+
+  function go(e){
+    if(e.ext){ window.open(e.u, '_blank', 'noopener'); return; }
+    try { if(window.parent && window.parent !== window && window.parent.navigate){ window.parent.navigate(e.u, null); return; } } catch(_){}
+    window.top.location.href = '../' + e.u;
+  }
+
+  var sw = document.querySelector('.searchwrap');
+  var nodes = {};   // key (INDEX position) -> rendered <a> element
+  var proxyNode = null, proxyEntry = null;   // the "open in proxy" row for URL-like queries
+
+  function makeNode(e, key){
+    var el = document.createElement('a');
+    el.className = 'res'; el.tabIndex = 0; el.dataset.i = key;
+    el.innerHTML =
+        '<span class="thumb">' + (e.img
+          ? '<img src="' + esc(e.img) + '" alt="" loading="lazy" onerror="this.closest(\'.thumb\').innerHTML=\'<i class=&quot;ri-gamepad-line&quot;></i>\'">'
+          : '<i class="' + esc(e.i || 'ri-file-line') + '"></i>') + '</span>'
+      + '<span class="meta"><span class="nm">' + esc(e.n) + '</span></span>'
+      + (e.cloud ? '<span class="ty cloud">Cloud</span>' : '')
+      + '<span class="ty' + (e.proxy ? ' proxy' : '') + '">' + esc(e.t || 'Page') + '</span>';
+    el.addEventListener('click', function(){ go(e); });
+    el.addEventListener('keydown', function(ev){ if(ev.key === 'Enter' || ev.key === ' '){ ev.preventDefault(); go(e); } });
+    return el;
+  }
+
+  function setProxy(disp){
+    // show/update the top "open in proxy" row when the query looks like a URL (has a dot, no spaces)
+    var isUrl = /^\S+\.\S+$/.test(disp);
+    if(!isUrl){ if(proxyNode){ try{ results.removeChild(proxyNode); }catch(_){} } proxyNode = null; proxyEntry = null; return; }
+    var full = /^https?:\/\//i.test(disp) ? disp : 'https://' + disp;
+    if(!proxyEntry) proxyEntry = { t:'Open in proxy', i:'ri-global-line', proxy:true };
+    proxyEntry.n = disp; proxyEntry.u = 'app/browser.html#open=' + encodeURIComponent(full);
+    if(!proxyNode){
+      proxyNode = makeNode(proxyEntry, 'proxy'); proxyNode.classList.add('proxy','fresh');
+      proxyNode.addEventListener('animationend', function(){ if(proxyNode) proxyNode.classList.remove('fresh'); }, {once:true});
+    } else {
+      proxyNode.querySelector('.nm').textContent = disp;
+    }
+    if(results.firstChild !== proxyNode) results.insertBefore(proxyNode, results.firstChild);
+  }
+
+  function run(q){
+    var disp = q;                       // keep original case for the URL row
+    q = q.toLowerCase();
+    var isUrl = /^\S+\.\S+$/.test(disp);
+    // for a URL query also match the domain's base word (youtube.com -> youtube) so real pages still show
+    var base = isUrl ? q.replace(/^https?:\/\//,'').split(/[\/?#.]/)[0] : '';
+    var hits = [];
+    for(var i=0; i<INDEX.length; i++){
+      var s = score(q, INDEX[i].n);
+      if(base.length >= 2){ var s2 = score(base, INDEX[i].n); if(s2 > s) s = s2; }
+      if(s > -1) hits.push([s, i]);
+    }
+    hits.sort(function(a,b){ return b[0] - a[0]; });
+    hits = hits.slice(0, 16);
+
+    var noEl = results.querySelector('.no-res'); if(noEl) results.removeChild(noEl);
+    if(!hits.length && !isUrl){
+      for(var k in nodes){ results.removeChild(nodes[k]); } nodes = {};
+      setProxy('');
+      results.innerHTML = '<div class="no-res">No results for &ldquo;' + esc(q) + '&rdquo;</div>';
+      return;
+    }
+
+    // 0. place/refresh the proxy row first so the rows below keep steady positions
+    setProxy(disp);
+
+    // 1. record old positions of nodes that already exist (for the FLIP slide)
+    var oldTop = {};
+    for(var k2 in nodes){ oldTop[k2] = nodes[k2].getBoundingClientRect().top; }
+
+    // 2. build the new ordered set, reusing shared nodes and flagging fresh ones
+    var next = {}, fresh = [];
+    hits.forEach(function(h){
+      var key = h[1], el = nodes[key];
+      if(el){ delete nodes[key]; el.classList.remove('fresh'); el.style.animationDelay=''; }
+      else { el = makeNode(INDEX[key], key); fresh.push(el); }
+      next[key] = el;
+      results.appendChild(el);            // appendChild re-orders existing nodes in place
+    });
+    // 3. drop nodes no longer matched
+    for(var k3 in nodes){ results.removeChild(nodes[k3]); }
+    nodes = next;
+
+    // 4. FLIP: shared nodes slide from their old spot; brand-new ones fade/slide in
+    fresh.forEach(function(el, i){
+      el.classList.remove('fresh'); void el.offsetWidth;
+      el.style.animationDelay = (i*0.03).toFixed(3)+'s'; el.classList.add('fresh');
+      el.addEventListener('animationend', function(){ el.classList.remove('fresh'); el.style.animationDelay=''; }, {once:true});
+    });
+    for(var k4 in next){
+      var el2 = next[k4];
+      if(fresh.indexOf(el2) !== -1) continue;
+      if(oldTop[k4] == null) continue;
+      var d = oldTop[k4] - el2.getBoundingClientRect().top;
+      if(d){ el2.style.transition = 'none'; el2.style.transform = 'translateY(' + d + 'px)';
+        requestAnimationFrame(function(n){ return function(){ n.style.transition = 'transform .32s cubic-bezier(.2,.8,.2,1)'; n.style.transform = ''; }; }(el2)); }
+    }
+  }
+
+  // Toggle search mode, sliding the search bar from exactly where it currently sits.
+  function setSearching(on){
+    if(on === document.body.classList.contains('searching')) return;
+    sw.style.animation = 'none';                       // release the load-in keyframe
+    var before = sw.getBoundingClientRect().top;
+    document.body.classList.toggle('searching', on);
+    var after = sw.getBoundingClientRect().top;
+    var dy = before - after;
+    sw.style.transition = 'none';
+    sw.style.transform = 'translateY(' + dy + 'px)';
+    requestAnimationFrame(function(){
+      sw.style.transition = 'transform .5s cubic-bezier(.2,.8,.2,1)';
+      sw.style.transform = '';
+    });
+  }
+
+  function clear(){ input.value=''; setSearching(false); nodes = {}; proxyNode = null; proxyEntry = null; results.innerHTML=''; }
+
+  input.addEventListener('input', function(){
+    var q = input.value.trim();
+    if(!q){ clear(); return; }
+    setSearching(true);
+    run(q);
+  });
+  input.addEventListener('keydown', function(e){
+    if(e.key === 'Enter'){ var f = results.querySelector('.res'); if(f) f.click(); }
+    else if(e.key === 'Escape'){ clear(); input.blur(); }
+    else if(e.key === 'ArrowDown'){ var f = results.querySelector('.res'); if(f){ e.preventDefault(); f.focus(); } }
+  });
+  clearBtn.addEventListener('click', function(){ clear(); input.focus(); });
+})();
+</script>
+<script>
 (function(){
   var DONORS=[
     {name:'Max W', amount:8, msg:"Slopio bopio"},
-    {name:'Kyler', amount:3, msg:"Don't spend it all in one place. (I'm 6'5)"},
-    {name:'empty', amount:0, msg:''}
+    {name:'Kyler', amount:3, msg:"Don't spend it all in one place. (I'm 6'5)"}
   ];
   var list=document.getElementById('donors-list');
   DONORS.slice(0,2).forEach(function(d,i){ var b=document.createElement('button'); b.className='donor'+(d.amount?'':' empty');
