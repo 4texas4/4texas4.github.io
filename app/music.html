@@ -79,7 +79,7 @@
   .row:hover .rnum .n{ opacity:0; } .row:hover .rnum .rplay{ display:grid; } .row.active .rnum .eq{ display:flex; } .row.active .rnum .n{ opacity:0; }
   .eq{ display:none; position:absolute; inset:0; align-items:flex-end; justify-content:center; gap:2px; padding-bottom:6px; } .eq span{ width:3px; background:var(--accent2); border-radius:2px; animation:eq .9s ease-in-out infinite; } .eq span:nth-child(2){ animation-delay:-.4s; } .eq span:nth-child(3){ animation-delay:-.15s; } @keyframes eq{ 0%,100%{ height:4px; } 50%{ height:16px; } }
   .rinfo{ display:flex; align-items:center; gap:14px; min-width:0; }
-  .rthumb{ width:56px; height:56px; border-radius:7px; object-fit:cover; background:#2a190b; flex-shrink:0; box-shadow:0 3px 10px rgba(0,0,0,.3); }
+  .rthumb{ width:56px; height:56px; border-radius:7px; object-fit:cover; background:#2a190b url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23caa06a'%3E%3Cpath d='M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z'/%3E%3C/svg%3E") center/26px no-repeat; flex-shrink:0; box-shadow:0 3px 10px rgba(0,0,0,.3); }
   .rtext{ min-width:0; } .rtitle{ font-weight:600; font-size:1.02rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } .rartist{ font-size:.85rem; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .rlike,.radd{ width:36px; height:36px; border-radius:50%; display:grid; place-items:center; font-size:20px; color:var(--muted); opacity:0; transition:opacity .14s, color .14s, background .14s; } .row:hover .rlike, .row:hover .radd{ opacity:1; } .rlike:hover,.radd:hover{ color:var(--text); background:var(--row-hi); } .rlike.on{ opacity:1; color:var(--accent2); }
   .rdur{ color:var(--muted); font-size:.85rem; font-variant-numeric:tabular-nums; min-width:42px; text-align:right; }
@@ -89,7 +89,7 @@
   /* bottom bar */
   .bar{ grid-area:bar; display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); align-items:center; gap:14px; padding:12px 18px; background:var(--panel); backdrop-filter:blur(20px); border:1px solid var(--brd); border-radius:14px; min-height:94px; }
   .np{ display:flex; align-items:center; gap:14px; min-width:0; padding-left:var(--menu-gap); cursor:pointer; }
-  .np-cover{ width:62px; height:62px; border-radius:10px; object-fit:cover; background:#2a190b; flex-shrink:0; box-shadow:0 4px 14px rgba(0,0,0,.4); transition:transform .15s; } .np:hover .np-cover{ transform:scale(1.04); }
+  .np-cover{ width:62px; height:62px; border-radius:14px; object-fit:cover; background:#2a190b url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23caa06a'%3E%3Cpath d='M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z'/%3E%3C/svg%3E") center/26px no-repeat; flex-shrink:0; box-shadow:0 4px 14px rgba(0,0,0,.4); transition:transform .15s; } .np:hover .np-cover{ transform:scale(1.04); }
   .np-text{ min-width:0; } #np-title{ font-weight:700; font-size:.95rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } #np-artist{ font-size:.8rem; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .np-add{ width:36px; height:36px; border-radius:50%; display:grid; place-items:center; font-size:22px; color:var(--muted); flex-shrink:0; margin-left:4px; transition:color .14s, background .14s; } .np-add:hover{ color:var(--text); background:var(--row-hi); }
   .center{ display:flex; flex-direction:column; align-items:center; gap:8px; width:min(480px,40vw); }
@@ -202,7 +202,7 @@
 
     <div class="bar">
       <div class="np" id="npSection">
-        <img class="np-cover" id="np-cover" alt="">
+        <img class="np-cover" id="np-cover" alt="" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==">
         <div class="np-text"><div id="np-title">Nothing playing</div><div id="np-artist">—</div></div>
         <button class="np-add" id="np-add" title="Add to playlist"><i class="ri-add-circle-line"></i></button>
       </div>
@@ -292,7 +292,7 @@
   async function searchSource(src,q,count){ try{ const j=await apiJson({types:'search',source:src,name:q,count:String(count||20),pages:'1'},10000);
       const items=normalize(Array.isArray(j)?j:(j&&j.data)||[]); items.forEach(it=>it.source=src); deadSrc.delete(src); return items; }
     catch(e){ deadSrc.set(src,Date.now()); return []; } }
-  const PLACEHOLDER='data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96"><rect width="100%" height="100%" fill="#2a190b"/><g transform="translate(30 28) scale(1.5)" fill="none" stroke="#c0622f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></g></svg>');
+  const PLACEHOLDER='data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=='+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96"><rect width="100%" height="100%" fill="#2a190b"/><g transform="translate(30 28) scale(1.5)" fill="none" stroke="#c0622f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></g></svg>');
 
   const audio=$('audio'), ly=$('lyrics');
   let state=load(); let queue=[],qIndex=-1,shuffle=false,repeat=false,cur=null;
