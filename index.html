@@ -533,7 +533,7 @@
       const wst = document.createElement('style');
       wst.textContent = '@keyframes wfade{from{opacity:0}to{opacity:1}}@keyframes wpop{from{opacity:0;transform:translateY(16px) scale(.97)}to{opacity:1;transform:none}}#welcome-ok:hover{background:#f2c14e}';
       document.head.appendChild(wst);
-      const row = (ic,t) => `<div style="display:flex;gap:12px;align-items:flex-start"><i class="${ic}" style="font-size:20px;color:#e0844a;flex-shrink:0;margin-top:1px"></i><div>${t}</div></div>`;
+      const row = (ic,t) => `<div style="display:flex;gap:12px;align-items:flex-start"><i class="${ic}" style="font-size:19px;color:#e0844a;flex-shrink:0;width:24px;height:calc(.92rem * 1.5);display:inline-flex;align-items:center;justify-content:center"></i><div>${t}</div></div>`;
       const ov = document.createElement('div');
       ov.id = 'welcome-ov';
       ov.style.cssText = 'position:fixed;inset:0;z-index:3000;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(8,4,1,0.62);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);font-family:Inter,sans-serif;animation:wfade .3s ease';
@@ -549,9 +549,9 @@
         </a>
         <div style="font-size:.76rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:rgba(240,224,200,0.5);margin:22px 0 12px">What's new</div>
         <div style="display:flex;flex-direction:column;gap:12px;font-size:.92rem;color:rgba(240,224,200,0.92);line-height:1.5">
-          ${row('ri-search-line','<b>Home Search</b> &mdash; search bar that searches every page on rat games added to home.')}
+          ${row('ri-search-line','<b>Home Search</b> &mdash; search bar added to home.')}
           ${row('ri-shield-check-line','<b>Ad Blocker</b> &mdash; ads &amp; trackers are blocked automatically.')}
-          ${row('ri-cloud-line','<b>Fixed</b> &mdash; cloud games now put you in a queue instead of hanging.')}
+          ${row('ri-cloud-line','<b>Fixed</b> &mdash; cloud games now put you in a queue.')}
           ${row('ri-robot-2-line','<b>AI</b> &mdash; fixed.')}
           ${row('ri-music-2-line','<b>Music</b> &mdash; music now plays on any page when you click away.')}
           ${row('ri-star-line','<b>Supporters</b> &mdash; now shown on the home page.')}
