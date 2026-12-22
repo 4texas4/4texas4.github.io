@@ -176,6 +176,69 @@
       font-family: Inter, system-ui, sans-serif;
       font-size: .85rem; font-weight: 600; letter-spacing: .06em;
     }
+
+    /* ── SITE-WIDE MUSIC (persistent frame + modal + pill) ─────────── */
+    #music-host {
+      position: fixed; inset: 0; z-index: 2; border: none;
+      opacity: 0; visibility: hidden; pointer-events: none; transform: scale(0.985);
+      transition: opacity .3s ease, transform .3s ease, visibility .3s;
+    }
+    #music-host.hidden { opacity: 0; visibility: hidden; pointer-events: none; transform: scale(0.985); }
+    #music-host.fullscreen { inset: 0; width: 100%; height: 100%; opacity: 1; visibility: visible; pointer-events: auto; transform: none; }
+    #music-host.modal {
+      inset: 18px; width: auto; height: auto;
+      opacity: 1; visibility: visible; pointer-events: auto; transform: none;
+      z-index: 1601; border-radius: 18px; overflow: hidden;
+      box-shadow: 0 30px 90px rgba(0,0,0,0.7);
+      border: 1px solid rgba(255,235,200,0.14);
+    }
+    #music-frame { width: 100%; height: 100%; border: none; display: block; background: #0c0703; }
+    #music-modal-close {
+      position: absolute; top: 10px; right: 10px; z-index: 2;
+      width: 36px; height: 36px; border-radius: 50%;
+      display: none; align-items: center; justify-content: center; cursor: pointer;
+      background: rgba(16,8,2,0.85); border: 1px solid rgba(255,235,200,0.18); color: #f0e0c8;
+      font-size: 20px;
+    }
+    #music-host.modal #music-modal-close { display: flex; }
+
+    #music-modal-bd {
+      position: fixed; inset: 0; z-index: 1600;
+      opacity: 0; visibility: hidden; pointer-events: none;
+      background: rgba(6,3,1,0.6); backdrop-filter: blur(5px);
+      transition: opacity .3s ease, visibility .3s;
+    }
+    #music-modal-bd.on { opacity: 1; visibility: visible; pointer-events: auto; }
+
+    #music-pill {
+      position: fixed; top: 18px; right: 18px; z-index: 1500;
+      display: flex; align-items: center; gap: 10px;
+      padding: 8px 10px 15px; width: 360px; max-width: calc(100vw - 36px);
+      border-radius: 16px; color: #f0e0c8;
+      background: rgba(22,11,4,0.94); border: 1.5px solid rgba(224,132,74,0.6);
+      backdrop-filter: blur(20px);
+      box-shadow: 0 12px 38px rgba(0,0,0,0.55), 0 0 0 1px rgba(224,132,74,0.22), 0 6px 26px rgba(192,98,47,0.38);
+      user-select: none; touch-action: none;
+      opacity: 0; visibility: hidden; pointer-events: none; transform: translateY(-8px) scale(0.98);
+      transition: opacity .22s ease, transform .22s ease, visibility .22s;
+    }
+    #music-pill.show { opacity: 1; visibility: visible; pointer-events: auto; transform: none; }
+    @keyframes pillPulse {
+      0%,100% { box-shadow: 0 12px 38px rgba(0,0,0,0.55), 0 0 0 1px rgba(224,132,74,0.3), 0 0 20px rgba(224,132,74,0.25); }
+      50%     { box-shadow: 0 12px 38px rgba(0,0,0,0.55), 0 0 0 1px rgba(224,132,74,0.6), 0 0 34px rgba(224,132,74,0.55); }
+    }
+    #music-pill.show.playing { animation: pillPulse 2.6s ease-in-out infinite; }
+    #mp-cover { width: 46px; height: 46px; border-radius: 9px; object-fit: cover; background: #2a190b; flex-shrink: 0; cursor: grab; }
+    #mp-meta { flex: 1; min-width: 0; cursor: grab; }
+    #mp-title { font-weight: 700; font-size: .86rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    #mp-artist { font-size: .73rem; color: rgba(240,224,200,0.6); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    #mp-seek { position: absolute; left: 0; right: 0; bottom: 0; height: 8px; background: rgba(255,235,200,0.15); cursor: pointer; border-radius: 0 0 15px 15px; overflow: hidden; }
+    #mp-seek:hover { height: 11px; }
+    #mp-fill { height: 100%; width: 0; background: #e0844a; }
+    #mp-ctrls { display: flex; align-items: center; gap: 2px; flex-shrink: 0; }
+    #mp-ctrls button { width: 30px; height: 30px; border-radius: 8px; display: flex; align-items: center; justify-content: center; background: none; border: none; color: #f0e0c8; cursor: pointer; font-size: 18px; }
+    #mp-ctrls button:hover { background: rgba(255,235,200,0.12); }
+    #mp-play { color: #f2c14e !important; }
   </style>
 </head>
 <body>
@@ -200,7 +263,7 @@
       <div class="mp-item" id="mpApps"     onclick="navigate('app/play.html?tools', this)"><i class="ri-apps-line"></i> Apps</div>
       <div class="mp-item" id="mpInternet"><i class="ri-earth-line"></i> Internet</div>
       <div class="mp-item" id="mpMusic"    onclick="navigate('app/music.html', this)"><i class="ri-music-line"></i> Music</div>
-      <div class="mp-item" id="mpWatch"    onclick="window.open('https://cinejoy.pk/','_blank','noopener'); closeMenu(0)"><i class="ri-clapperboard-line"></i> External Movies Site</div>
+      <div class="mp-item" id="mpWatch"    onclick="navigate('app/movies.html', this)"><i class="ri-film-line"></i> Watch</div>
       <div class="mp-item" id="mpAI"       onclick="navigate('app/ai.html', this)"><i class="ri-robot-2-line"></i> AI</div>
     </div>
 
@@ -227,6 +290,29 @@
   <div id="nav-loading">
     <div id="nav-ring"></div>
     <div id="nav-lbl">Loading…</div>
+  </div>
+
+  <!-- Persistent, site-wide music -->
+  <div id="music-modal-bd"></div>
+  <div id="music-host" class="hidden">
+    <iframe id="music-frame" allow="autoplay" allowtransparency="true"></iframe>
+    <button id="music-modal-close" title="Close"><i class="ri-close-line"></i></button>
+  </div>
+
+  <div id="music-pill">
+    <img id="mp-cover" alt="">
+    <div id="mp-meta">
+      <div id="mp-title">—</div>
+      <div id="mp-artist"></div>
+    </div>
+    <div id="mp-ctrls">
+      <button id="mp-prev" title="Previous"><i class="ri-skip-back-fill"></i></button>
+      <button id="mp-play" title="Play / Pause"><i class="ri-play-fill"></i></button>
+      <button id="mp-next" title="Next"><i class="ri-skip-forward-fill"></i></button>
+      <button id="mp-open" title="Open"><i class="ri-fullscreen-line"></i></button>
+      <button id="mp-close" title="Hide"><i class="ri-close-line"></i></button>
+    </div>
+    <div id="mp-seek"><div id="mp-fill"></div></div>
   </div>
 
   <script>
@@ -281,12 +367,16 @@
     const navLoading = document.getElementById('nav-loading');
 
     function navigate(url, element) {
-      navLoading.classList.add('show');
-      iframe.src = url;
-      iframe.onload = () => navLoading.classList.remove('show');
       document.querySelectorAll('.mp-item').forEach(i => i.classList.remove('active'));
       if (element) element.classList.add('active');
       closeMenu(0);
+
+      if (url === 'app/music.html') { showMusic(); return; }
+
+      leaveMusic();
+      navLoading.classList.add('show');
+      iframe.src = url;
+      iframe.onload = () => navLoading.classList.remove('show');
     }
 
     // Internet button
@@ -299,6 +389,139 @@
         document.getElementById(e.data.mode === 'tools' ? 'mpApps' : 'mpPlay')?.classList.add('active');
       }
     });
+
+    /* ── SITE-WIDE MUSIC ───────────────────────────────────────────── */
+    const musicHost  = document.getElementById('music-host');
+    const musicFrame = document.getElementById('music-frame');
+    const modalBd    = document.getElementById('music-modal-bd');
+    const pill       = document.getElementById('music-pill');
+    let musicStarted = false, musicOnTab = false, pillClosed = false;
+    let np = { hasSong:false, playing:false, cur:0, dur:0, cover:'', title:'', artist:'' };
+    let scrubbing = false;
+
+    function ensureMusicFrame() {
+      if (musicStarted) return;
+      musicStarted = true;
+      musicFrame.src = 'app/music.html';
+    }
+    function showMusic() {
+      ensureMusicFrame();
+      musicOnTab = true;
+      pillClosed = false;
+      modalBd.classList.remove('on');
+      musicHost.classList.remove('hidden', 'modal');
+      musicHost.classList.add('fullscreen');
+      updatePill();
+    }
+    function leaveMusic() {
+      musicOnTab = false;
+      modalBd.classList.remove('on');
+      if (musicStarted) { musicHost.classList.remove('fullscreen', 'modal'); musicHost.classList.add('hidden'); }
+      updatePill();
+    }
+    function openMusicModal() {
+      if (!musicStarted) return;
+      musicHost.classList.remove('hidden', 'fullscreen');
+      musicHost.classList.add('modal');
+      modalBd.classList.add('on');
+      updatePill();
+    }
+    function closeMusicModal() {
+      musicHost.classList.remove('modal');
+      musicHost.classList.add('hidden');
+      modalBd.classList.remove('on');
+      updatePill();
+    }
+    document.getElementById('music-modal-close').onclick = closeMusicModal;
+    modalBd.onclick = closeMusicModal;
+
+    function updatePill() {
+      const show = np.hasSong && !musicOnTab && !pillClosed && !musicHost.classList.contains('modal');
+      pill.classList.toggle('show', show);
+    }
+    function mcmd(action, value) {
+      try { musicFrame.contentWindow.postMessage({ type:'mcmd', action, value }, '*'); } catch (e) {}
+    }
+
+    const mpCover = document.getElementById('mp-cover');
+    const mpTitle = document.getElementById('mp-title');
+    const mpArtist = document.getElementById('mp-artist');
+    const mpFill = document.getElementById('mp-fill');
+    const mpPlayIc = document.querySelector('#mp-play i');
+
+    function renderPill() {
+      mpTitle.textContent = np.title || '—';
+      mpArtist.textContent = np.artist || '';
+      if (np.cover) { if (mpCover.src !== np.cover) mpCover.src = np.cover; mpCover.style.visibility = 'visible'; }
+      else mpCover.style.visibility = 'hidden';
+      if (!scrubbing) mpFill.style.width = (np.dur > 0 ? Math.min(100, np.cur / np.dur * 100) : 0) + '%';
+      mpPlayIc.className = np.playing ? 'ri-pause-fill' : 'ri-play-fill';
+      pill.classList.toggle('playing', !!np.playing);
+    }
+
+    window.addEventListener('message', e => {
+      if (e.data?.type === 'np') { np = e.data; renderPill(); updatePill(); }
+    });
+
+    document.getElementById('mp-play').onclick = () => mcmd('toggle');
+    document.getElementById('mp-next').onclick = () => mcmd('next');
+    document.getElementById('mp-prev').onclick = () => mcmd('prev');
+    document.getElementById('mp-open').onclick = openMusicModal;
+    function stopMusic() {
+      musicStarted = false; musicOnTab = false;
+      np = { hasSong:false, playing:false, cur:0, dur:0, cover:'', title:'', artist:'' };
+      musicHost.classList.remove('fullscreen', 'modal'); musicHost.classList.add('hidden');
+      modalBd.classList.remove('on');
+      updatePill();
+      setTimeout(() => { if (!musicStarted) { try { musicFrame.src = 'about:blank'; } catch (e) {} } }, 320);
+    }
+    document.getElementById('mp-close').onclick = stopMusic;
+    // Grab & scrub the pill seek bar — only seeks on release
+    (function () {
+      const seek = document.getElementById('mp-seek');
+      let ratio = null;
+      const at = x => { const r = seek.getBoundingClientRect(); return Math.min(1, Math.max(0, (x - r.left) / r.width)); };
+      seek.addEventListener('pointerdown', e => {
+        e.preventDefault(); scrubbing = true; ratio = at(e.clientX);
+        mpFill.style.width = (ratio * 100) + '%';
+        seek.setPointerCapture(e.pointerId);
+      });
+      seek.addEventListener('pointermove', e => {
+        if (ratio === null) return; ratio = at(e.clientX); mpFill.style.width = (ratio * 100) + '%';
+      });
+      const end = () => { if (ratio !== null) mcmd('seek', ratio); ratio = null; scrubbing = false; };
+      seek.addEventListener('pointerup', end);
+      seek.addEventListener('pointercancel', () => { ratio = null; scrubbing = false; });
+    })();
+
+    // Drag the pill anywhere
+    (function () {
+      let drag = null;
+      try { const p = JSON.parse(localStorage.getItem('musicPillPos') || 'null');
+        if (p) { pill.style.left = p.left + 'px'; pill.style.top = p.top + 'px'; pill.style.right = 'auto'; } } catch (e) {}
+      pill.addEventListener('pointerdown', e => {
+        if (e.target.closest('button') || e.target.closest('#mp-seek')) return;
+        drag = { x: e.clientX, y: e.clientY, left: pill.offsetLeft, top: pill.offsetTop };
+        pill.setPointerCapture(e.pointerId);
+      });
+      pill.addEventListener('pointermove', e => {
+        if (!drag) return;
+        let nl = drag.left + (e.clientX - drag.x), nt = drag.top + (e.clientY - drag.y);
+        nl = Math.max(6, Math.min(window.innerWidth - pill.offsetWidth - 6, nl));
+        nt = Math.max(6, Math.min(window.innerHeight - pill.offsetHeight - 6, nt));
+        pill.style.left = nl + 'px'; pill.style.top = nt + 'px'; pill.style.right = 'auto';
+      });
+      pill.addEventListener('pointerup', () => {
+        if (drag) { try { localStorage.setItem('musicPillPos', JSON.stringify({ left: pill.offsetLeft, top: pill.offsetTop })); } catch (e) {} }
+        drag = null;
+      });
+      window.addEventListener('resize', () => {
+        if (pill.style.left) {
+          pill.style.left = Math.max(6, Math.min(window.innerWidth - pill.offsetWidth - 6, pill.offsetLeft)) + 'px';
+          pill.style.top  = Math.max(6, Math.min(window.innerHeight - pill.offsetHeight - 6, pill.offsetTop)) + 'px';
+        }
+      });
+    })();
 
     // First-visit welcome card
     if (true) {   // welcome card shows every time the site opens
@@ -324,6 +547,7 @@
           ${row('ri-shield-check-line','<b>Ad Blocker</b> &mdash; ads &amp; trackers are blocked automatically.')}
           ${row('ri-cloud-line','<b>Fixed</b> &mdash; cloud games now put you in a queue instead of hanging.')}
           ${row('ri-robot-2-line','<b>AI</b> &mdash; fixed.')}
+          ${row('ri-music-2-line','<b>Music</b> &mdash; music now plays on any page when you click away.')}
           ${row('ri-star-line','<b>Supporters</b> &mdash; now shown on the home page.')}
         </div>
         <button id="welcome-ok" style="margin-top:24px;width:100%;padding:14px;border:none;border-radius:13px;background:#e0844a;color:#1a0f06;font-weight:800;font-size:1rem;cursor:pointer;transition:background .15s">Got it &mdash; let's go</button>
