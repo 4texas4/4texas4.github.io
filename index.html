@@ -368,6 +368,11 @@
 
     function navigate(url, element) {
       document.querySelectorAll('.mp-item').forEach(i => i.classList.remove('active'));
+      // match the right menu item when navigate() is called without one (e.g. from the home search)
+      if (!element && url) {
+        var MENU = [['app/play.html?tools','mpApps'],['app/play.html','mpPlay'],['app/home.html','mpHome'],['app/music.html','mpMusic'],['app/ai.html','mpAI'],['app/browser.html','mpInternet']];
+        for (var mi = 0; mi < MENU.length; mi++) { if (url.indexOf(MENU[mi][0]) === 0) { element = document.getElementById(MENU[mi][1]); break; } }
+      }
       if (element) element.classList.add('active');
       closeMenu(0);
 
