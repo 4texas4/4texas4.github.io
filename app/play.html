@@ -171,7 +171,8 @@
     border-radius: 20px;
     overflow: hidden;
     cursor: pointer;
-    transition: transform 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+    transition: transform 0.25s ease, box-shadow 0.25s ease, background 0.25s ease, opacity 0.9s ease;
+    opacity: 0;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -199,6 +200,7 @@
     display: block;
     background: #241709;
   }
+  .game-card.in { opacity: 1; }
 
   /* Cloud badge */
   .cloud-badge {
@@ -575,10 +577,13 @@ ChatGPT, ../media/cloudimages/icon_ChatGPT.webp, ../app/cloud.html?game=com.open
       : '';
     card.innerHTML = `
         <div class="img-wrap">
-          <img src="${img}" alt="${title}" loading="lazy">
+          <img src="${img}" alt="${title}">
           ${badgeHTML}
         </div>
         <span title="${title}">${title}</span>`;
+    const _img = card.querySelector('img');
+    const _rev = () => card.classList.add('in');
+    if (_img) { if (_img.complete && _img.naturalWidth) _rev(); else { _img.addEventListener('load', _rev, {once:true}); _img.addEventListener('error', _rev, {once:true}); } } else _rev();
     return card;
   }
 
@@ -628,9 +633,12 @@ ChatGPT, ../media/cloudimages/icon_ChatGPT.webp, ../app/cloud.html?game=com.open
     card.onkeyup = e => { if (e.key === 'Enter') rrOpen(); };
     card.innerHTML = `
         <div class="img-wrap">
-          <img src="../media/gameimages/random.gif" alt="Random" loading="lazy">
+          <img src="../media/gameimages/random.gif" alt="Random">
         </div>
         <span title="Random game">\u{1F3B2} Random</span>`;
+    const _ri = card.querySelector('img');
+    const _rr = () => card.classList.add('in');
+    if (_ri && !(_ri.complete && _ri.naturalWidth)) { _ri.addEventListener('load', _rr, {once:true}); _ri.addEventListener('error', _rr, {once:true}); } else _rr();
     return card;
   }
 
