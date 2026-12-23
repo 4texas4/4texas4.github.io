@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rat Jump</title>
+<style>
+html, body { margin: 0; height: 100%; overflow: hidden; background: #163328; }
+#game { position: fixed; top: 0; left: 0; width: 100%; height: 100%; border: 0; display: block; }
+</style>
+</head>
+<body>
+<iframe id="game" title="Rat Jump" src="https://ratjump.4texasplayz4.workers.dev/" allow="autoplay; fullscreen; gamepad; pointer-lock; clipboard-write" allowfullscreen></iframe>
+<script>
+// Everything comes from the link above, so this page never needs updating.
+var game = document.getElementById('game');
+function wake() { try { game.focus(); } catch (e) {} }   // so the keys reach the game
+game.addEventListener('load', wake);
+window.addEventListener('focus', wake);
+document.addEventListener('mouseover', wake);
+</script>
+</body>
+</html>
